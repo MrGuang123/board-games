@@ -1,0 +1,22 @@
+---
+description: docs 文档约定：简体中文、模块需求、变更记录
+globs: docs/**/*.md
+alwaysApply: false
+---
+
+# 文档约定
+
+- 文档使用简体中文
+- 模块需求以 `docs/modules/<模块>.md` 为准。`docs/requirements.md` 只保留总览，并链接到模块
+- 调整或新增需求时，先改现行条文，再在 `docs/requirements.md` 文末「需求变更记录」追加一条：日期、改了什么、说明
+- 改需求时同步更新 `docs/tasks.md`
+- 完成工作后更新 `docs/progress.md` 的日期与状态
+
+```markdown
+<!-- ❌ BAD：只改总览，不改模块文档 -->
+## 新功能：悔棋
+
+<!-- ✅ GOOD：模块文档、任务、进度一起动 -->
+## 新功能：悔棋
+（docs/modules 写清范围；tasks.md 增加对应条目；progress.md 标注日期与状态）
+```

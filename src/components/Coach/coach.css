@@ -1,0 +1,115 @@
+.coach {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.coach-portrait {
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: clamp(4rem, 12vmin, 7rem);
+  flex: none;
+  aspect-ratio: 1;
+}
+
+.coach[data-compact='true'] .coach-portrait {
+  width: clamp(2.5rem, 9vmin, 3.25rem);
+}
+
+.coach-halo {
+  position: absolute;
+  z-index: -1;
+  inset: 9%;
+  border: 1px solid #cda76b58;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c78b3b38 0%, #c78b3b14 68%, transparent 75%);
+}
+
+.coach-character {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center 83%;
+  filter: drop-shadow(0 .25rem .4rem #100a07b3);
+}
+
+.coach[data-animate='true'] .coach-character {
+  animation: coach-nod 460ms ease-out both;
+}
+
+.coach[data-animate='true'][data-event='welcome'] .coach-character {
+  animation: coach-wave 680ms ease-out both;
+}
+
+.coach[data-animate='true'][data-event='guide'] .coach-character,
+.coach[data-animate='true'][data-event='encourage'] .coach-character {
+  animation: coach-lean 440ms ease-out both;
+}
+
+.coach[data-animate='true'][data-event='retry'] .coach-character {
+  animation: coach-tilt 380ms ease-out both;
+}
+
+.coach[data-animate='true'][data-event='celebrate'] .coach-character {
+  animation: coach-hop 690ms ease-out both;
+}
+
+.coach-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.coach-stars i {
+  --star-x: -1.35rem;
+  --star-y: -.85rem;
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  width: .5rem;
+  aspect-ratio: 1;
+  background: #ffe2a2;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+  animation: coach-star 850ms ease-out 120ms both;
+}
+
+.coach-stars i:nth-child(2) { --star-x: .3rem; --star-y: -2.5rem; }
+.coach-stars i:nth-child(3) { --star-x: 1.8rem; --star-y: -1.25rem; }
+.coach-stars i:nth-child(4) { --star-x: 2.2rem; --star-y: .25rem; }
+.coach-stars i:nth-child(5) { --star-x: -2.3rem; --star-y: .2rem; }
+
+@keyframes coach-wave {
+  0%, 100% { transform: rotate(0deg); }
+  27% { transform: translateY(-5%) rotate(-8deg); }
+  61% { transform: rotate(6deg); }
+}
+
+@keyframes coach-nod {
+  0%, 100% { transform: scaleY(1); }
+  42% { transform: scaleY(.91) translateY(4%); }
+}
+
+@keyframes coach-lean {
+  0%, 100% { transform: rotate(0deg); }
+  54% { transform: rotate(9deg) translateX(4%); }
+}
+
+@keyframes coach-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  53% { transform: rotate(-8deg); }
+}
+
+@keyframes coach-hop {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-14%) rotate(-6deg); }
+  64% { transform: translateY(0) scale(1.04, .94); }
+}
+
+@keyframes coach-star {
+  0% { opacity: 0; transform: scale(.2); }
+  26% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--star-x), var(--star-y)) rotate(135deg) scale(.65); }
+}

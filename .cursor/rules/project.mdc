@@ -1,0 +1,15 @@
+---
+description: 五子棋项目约束：先读文档，改需求时同步模块与任务，完成任务后更新进度
+alwaysApply: true
+---
+
+# 五子棋 · 项目约束
+
+网页端 3D 五子棋。第一版包含本地双人对战与人机对战（AI 在浏览器本地计算），无账号、无服务端。
+
+## 文档流程
+
+- 改功能前先读 `docs/requirements.md` 与 `docs/tasks.md`
+- 调整或新增需求时，更新 `docs/requirements.md` 的现行条文，在文末「需求变更记录」追加一条，并同步 `docs/modules/` 与 `docs/tasks.md`
+- 完成任务后更新 `docs/progress.md`
+- 用户未明确要求时，不要 `git commit`

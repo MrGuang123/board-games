@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>五子棋</title>
+    <script>
+      try {
+        var raw = localStorage.getItem('five-in-a-row:settings')
+        var mode = raw ? JSON.parse(raw).state.reducedMotion : 'system'
+        var reduce =
+          mode === 'on' ||
+          (mode !== 'off' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+        if (reduce) document.documentElement.dataset.motion = 'reduce'
+      } catch (error) {
+        /* 设置尚未写入时保持默认动效 */
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

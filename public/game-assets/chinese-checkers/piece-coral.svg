@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-labelledby="title">
+  <title id="title">珊瑚菱形棋子</title>
+  <defs>
+    <linearGradient id="edge" x2="0.7" y2="1">
+      <stop stop-color="#f6c782"/>
+      <stop offset=".5" stop-color="#c76b4b"/>
+      <stop offset="1" stop-color="#70362c"/>
+    </linearGradient>
+    <radialGradient id="glaze" cx=".34" cy=".25" r=".8">
+      <stop stop-color="#e6a277"/>
+      <stop offset="1" stop-color="#a44836"/>
+    </radialGradient>
+  </defs>
+  <circle cx="20" cy="20" r="18.8" fill="#4b251f"/>
+  <circle cx="20" cy="19.5" r="17.3" fill="url(#edge)"/>
+  <circle cx="20" cy="19" r="14.5" fill="url(#glaze)" stroke="#ffe1ad" stroke-opacity=".72"/>
+  <path d="m20 11 8 8-8 8-8-8z" fill="#fff1d1" stroke="#753b2d" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

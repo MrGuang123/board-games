@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 624" role="img">
+  <title>中國象棋棋盤</title>
+  <desc>九路十線。楚河漢界位於中間，兩端各有一座九宮。</desc>
+  <defs>
+    <linearGradient id="frame" x2=".77" y2="1">
+      <stop stop-color="#a15e36"/>
+      <stop offset=".5" stop-color="#784627"/>
+      <stop offset="1" stop-color="#502b1d"/>
+    </linearGradient>
+    <linearGradient id="wood" x2=".68" y2="1">
+      <stop stop-color="#f5d7a0"/>
+      <stop offset=".47" stop-color="#eac08a"/>
+      <stop offset="1" stop-color="#deb07a"/>
+    </linearGradient>
+    <linearGradient id="river" x2="0" y2="1">
+      <stop stop-color="#bd875b" stop-opacity=".21"/>
+      <stop offset=".5" stop-color="#f6d8a1" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#ba8054" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="8" width="552" height="612" rx="26" fill="#341f16"/>
+  <rect x="4" y="3" width="552" height="612" rx="26" fill="url(#frame)" stroke="#a16840" stroke-width="2"/>
+  <rect x="15" y="14" width="530" height="590" rx="18" fill="#3e2319"/>
+  <rect x="20" y="19" width="520" height="580" rx="14" fill="url(#wood)"/>
+  <rect x="28" y="27" width="504" height="564" rx="9" fill="none" stroke="#ae744c" stroke-width="1.4"/>
+  <path fill="none" stroke="#85461f" opacity=".11"
+        d="M30 88C107 78 175 103 268 91S431 79 530 90 M30 137C112 137 196 145 276 137S440 126 530 145
+           M30 208C111 199 216 225 301 213S463 186 530 195 M30 245C135 237 235 263 357 249S456 236 530 252
+           M30 369C106 365 200 390 309 370S468 358 530 368 M30 419C123 412 204 433 301 427S467 410 530 423
+           M30 477C130 460 200 500 314 486S460 470 530 484 M30 527C109 521 185 542 281 534S454 512 530 529"/>
+  <path d="M56 284h448v56H56Z" fill="url(#river)"/>
+  <g fill="none" stroke="#573421" stroke-width="1.75" stroke-linejoin="round">
+    <path d="M56 60H504 M56 116H504 M56 172H504 M56 228H504 M56 284H504 M56 340H504 M56 396H504 M56 452H504 M56 508H504 M56 564H504"/>
+    <path d="M56 60V564 M504 60V564 M112 60V284 M112 340V564 M168 60V284 M168 340V564 M224 60V284 M224 340V564 M280 60V284 M280 340V564 M336 60V284 M336 340V564 M392 60V284 M392 340V564 M448 60V284 M448 340V564"/>
+    <path d="M224 60L336 172M336 60L224 172 M224 452L336 564M336 452L224 564"/>
+  </g>
+  <path d="M107 161v6h-6 M107 183v-6h-6 M117 161v6h6 M117 183v-6h6 M443 161v6h-6 M443 183v-6h-6 M453 161v6h6 M453 183v-6h6 M61 217v6h6 M61 239v-6h6 M163 217v6h-6 M163 239v-6h-6 M173 217v6h6 M173 239v-6h6 M275 217v6h-6 M275 239v-6h-6 M285 217v6h6 M285 239v-6h6 M387 217v6h-6 M387 239v-6h-6 M397 217v6h6 M397 239v-6h6 M499 217v6h-6 M499 239v-6h-6 M61 385v6h6 M61 407v-6h6 M163 385v6h-6 M163 407v-6h-6 M173 385v6h6 M173 407v-6h6 M275 385v6h-6 M275 407v-6h-6 M285 385v6h6 M285 407v-6h6 M387 385v6h-6 M387 407v-6h-6 M397 385v6h6 M397 407v-6h6 M499 385v6h-6 M499 407v-6h-6 M107 441v6h-6 M107 463v-6h-6 M117 441v6h6 M117 463v-6h6 M443 441v6h-6 M443 463v-6h-6 M453 441v6h6 M453 463v-6h6" fill="none" stroke="#764626" stroke-width="1.5" stroke-linecap="round"/>
+  <g opacity=".86">
+    <g transform="translate(123 293) scale(.38)" fill="none" stroke="#724626"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 24H43 M55 24H89 M25 53H86L81 64 M54 69H80" stroke-width="6.5"/>
+    <path d="M27 13V47 M26 25Q21 37 10 44 M29 29L41 38 M70 13V47 M69 25Q65 37 54 45 M72 27Q78 37 90 43 M53 53V84 M28 66Q23 83 12 91 M26 73Q39 90 67 89H89" stroke-width="8"/>
+  </g>
+    <g transform="translate(168 293) scale(.38)" fill="none" stroke="#724626"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 16L27 25 M9 37L23 47 M38 21H91 M40 38H64V62H40Z" stroke-width="6.5"/>
+    <path d="M24 62L10 89 M79 22V79Q79 89 69 89H62" stroke-width="8"/>
+  </g>
+    <g transform="translate(354 293) scale(.38)" fill="none" stroke="#724626"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 16L25 25 M8 38L21 47 M37 23H91 M40 37H87V52H40Z M39 62H86 M34 73H90" stroke-width="6.5"/>
+    <path d="M23 63L10 88 M52 13V36 M75 13V36 M64 46V65Q63 82 36 92 M65 74Q73 85 89 92" stroke-width="8"/>
+  </g>
+    <g transform="translate(399 293) scale(.38)" fill="none" stroke="#724626"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 15H77V50H23Z M25 32H75" stroke-width="6.5"/>
+    <path d="M50 16V49 M39 50Q27 65 10 69 M60 50Q71 64 90 70 M34 63Q34 81 19 91 M66 63V91" stroke-width="8"/>
+  </g>
+  </g>
+  <path d="M244 317q12-9 24 0t24 0t24 0 M255 308q13-8 25 0t25 0" fill="none" stroke="#96653c"
+        stroke-width="1.4" stroke-linecap="round" opacity=".54"/>
+</svg>

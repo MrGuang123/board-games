@@ -1,0 +1,30 @@
+---
+description: React/TS 分层：函数组件、zustand、路由与组件出口
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React / TypeScript
+
+- 使用函数组件
+- 客户端状态写在 `src/stores/*.ts`，用 zustand
+- 路由从 `react-router-dom` 引入，只写在 `src/routers/index.tsx`
+- 可复用组件是目录，实现文件为 `index.tsx`，从 `src/components` 引入
+- 工具函数放在 `src/utils`，从 `src/utils` 引入
+- 样式用 Tailwind
+
+```tsx
+// ❌ BAD：路由写在页面文件里
+export function Home() {
+  return <Routes>{/* ... */}</Routes>
+}
+
+// ✅ GOOD：路由集中在 src/routers/index.tsx
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+    </Routes>
+  )
+}
+```

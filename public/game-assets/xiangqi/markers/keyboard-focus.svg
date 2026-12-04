@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>鍵盤焦點</title>
+  <path d="M8 19v-7q0-4 4-4h7 m26 0h7q4 0 4 4v7 m0 26v7q0 4-4 4h-7 m-26 0h-7q-4 0-4-4v-7" fill="none" stroke="#fff6dd" stroke-linecap="round"
+        stroke-width="6.8"/>
+  <path d="M8 19v-7q0-4 4-4h7 m26 0h7q4 0 4 4v7 m0 26v7q0 4-4 4h-7 m-26 0h-7q-4 0-4-4v-7" fill="none" stroke="#2c394f" stroke-linecap="round" stroke-width="3.6"/>
+</svg>

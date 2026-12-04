@@ -1,0 +1,89 @@
+.home-scene {
+  background:
+    radial-gradient(ellipse at 68% 55%, #493223b3, transparent 60%),
+    radial-gradient(ellipse at 30% 18%, #33211b, transparent 66%),
+    #120e0c;
+}
+
+.home-wrap {
+  width: min(100%, 92rem);
+  min-height: 100%;
+  margin-inline: auto;
+  padding-inline: max(1rem, 5vw, env(safe-area-inset-left));
+  padding-bottom: max(.5rem, env(safe-area-inset-bottom));
+}
+
+.home-layout {
+  display: grid;
+  grid-template-columns: minmax(18rem, .88fr) minmax(0, 1.5fr);
+  align-items: center;
+  min-height: calc(100svh - 4rem);
+}
+
+.home-copy {
+  position: relative;
+  z-index: 1;
+  padding-block: 1rem 3rem;
+}
+
+.home-copy h1 {
+  font-size: clamp(3.8rem, 8.2vw, 7.6rem);
+  line-height: 1.04;
+  letter-spacing: .04em;
+  text-shadow: 0 .12em .55em #170e0c;
+}
+
+.home-board {
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  height: min(68svh, 41rem);
+  min-height: 14rem;
+  margin-inline: -3rem -2rem;
+}
+
+.home-board::before {
+  content: '';
+  position: absolute;
+  inset: 4% 0;
+  z-index: -1;
+  background: radial-gradient(ellipse, #c5894260, transparent 68%);
+}
+
+.home-partners {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+  pointer-events: none;
+}
+
+.home-partners .coach-portrait { width: clamp(4.5rem, 12vw, 7.5rem); }
+.home-partners .coach:nth-child(2) .coach-character { animation-delay: 90ms; }
+
+@media (max-width: 680px) and (orientation: portrait) {
+  .home-wrap { padding-inline: 1.1rem; }
+
+  .home-layout {
+    grid-template-columns: 1fr;
+    align-content: start;
+    min-height: auto;
+  }
+
+  .home-copy { padding: .75rem 0 0; }
+
+  .home-board {
+    height: clamp(13rem, 62vw, 20rem);
+    min-height: 0;
+    margin: 0 -.6rem;
+  }
+
+  .home-partners { margin-top: .3rem; }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .home-copy h1 { font-size: clamp(2.7rem, 7vw, 4.2rem); }
+  .home-copy { padding-block: .25rem 1.1rem; }
+  .home-board { margin-inline: -.6rem; }
+  .home-partners { margin-top: .35rem; }
+}

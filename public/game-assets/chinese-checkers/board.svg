@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="board-title">
+  <title id="board-title">121 孔六角星跳棋棋盘</title>
+  <defs>
+    <linearGradient id="walnut" x2="0.65" y2="1">
+      <stop stop-color="#795441"/>
+      <stop offset=".5" stop-color="#553629"/>
+      <stop offset="1" stop-color="#40291f"/>
+    </linearGradient>
+    <linearGradient id="maple" x2="0.8" y2="1">
+      <stop stop-color="#f1d6a2"/>
+      <stop offset="1" stop-color="#d8ae73"/>
+    </linearGradient>
+    <linearGradient id="spare" x2="0.9" y2="1">
+      <stop stop-color="#d0a776"/>
+      <stop offset="1" stop-color="#b88455"/>
+    </linearGradient>
+    <linearGradient id="jade" x2="0" y2="1">
+      <stop stop-color="#bbd0a6"/>
+      <stop offset="1" stop-color="#94b693"/>
+    </linearGradient>
+    <linearGradient id="coral" x2="0" y2="1">
+      <stop stop-color="#e6b38f"/>
+      <stop offset="1" stop-color="#d99877"/>
+    </linearGradient>
+    <linearGradient id="well-depth" x2="0" y2="1">
+      <stop stop-color="#493327"/>
+      <stop offset="1" stop-color="#7a5941"/>
+    </linearGradient>
+    <g id="well">
+      <circle cy="1" r="11" fill="#fff0cd" fill-opacity=".53"/>
+      <circle r="9.8" fill="url(#well-depth)" stroke="#4b3529" stroke-width="1.4"/>
+      <path d="M-5.5 4a7 7 0 0 0 11 0" fill="none" stroke="#e9ce9e" stroke-opacity=".28" stroke-linecap="round"/>
+    </g>
+    <path id="inlay" d="M320 18 407.18 169H581.54L494.36 320l87.18 151H407.18L320 622 232.82 471H58.46l87.18-151-87.18-151h174.36Z"/>
+  </defs>
+
+  <rect x="2" y="2" width="636" height="636" rx="55" fill="#2b1c17"/>
+  <rect x="5" y="5" width="630" height="626" rx="53" fill="url(#walnut)" stroke="#b17e56" stroke-width="1.5"/>
+  <rect x="12" y="12" width="616" height="616" rx="47" fill="none" stroke="#d5a16d" stroke-opacity=".37"/>
+  <path d="M34 107c99-23 139 26 228 2s153-31 342 9M36 116c99-18 138 25 230 3s159-22 338 8M25 329c54-12 102 16 158 8s143-27 225-12 126 25 207-2M25 339c64-10 105 15 158 9s146-25 232-9 123 19 200-6M32 523c174-30 223 32 364 16 82-9 146-27 211-13M35 533c130-21 218 31 355 19 70-7 157-28 217-16"
+    fill="none" stroke="#e5aa74" stroke-opacity=".16" stroke-width="1.4" stroke-linecap="round"/>
+
+  <use href="#inlay" transform="translate(0 3)" fill="#2c1d17" fill-opacity=".67" stroke="#2c1d17" stroke-width="4" stroke-linejoin="round"/>
+  <use href="#inlay" fill="url(#maple)"/>
+  <path id="north-camp" d="M320 18 407.18 169H232.82Z" fill="url(#jade)"/>
+  <path id="south-camp" d="M320 622 232.82 471H407.18Z" fill="url(#coral)"/>
+  <path id="spare-camps" d="M581.54 169H407.18l87.18 151ZM581.54 471 494.36 320 407.18 471ZM58.46 471H232.82L145.64 320ZM58.46 169 145.64 320 232.82 169Z" fill="url(#spare)"/>
+  <path d="M232.82 169H407.18l87.18 151-87.18 151H232.82l-87.18-151Z" fill="none" stroke="#795338" stroke-opacity=".65" stroke-width="1.65"/>
+  <use href="#inlay" fill="none" stroke="#3e2a21" stroke-width="5" stroke-linejoin="round"/>
+  <use href="#inlay" fill="none" stroke="#f3d39a" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <g id="camp-symbols">
+    <rect x="365" y="51" width="26" height="20" rx="4" fill="#2b5144" stroke="#9cc9a4" stroke-width="1.4"/>
+    <circle cx="378" cy="61" r="5" fill="#eff3cf"/>
+    <rect x="249" y="569" width="26" height="20" rx="4" fill="#713b2e" stroke="#eca987" stroke-width="1.4"/>
+    <path d="m262 572.5 6.5 6.5-6.5 6.5-6.5-6.5Z" fill="#fff0d3"/>
+  </g>
+  <g id="center-holes">
+    <use id="q0r-4" href="#well" x="240" y="181.436"/>
+    <use id="q1r-4" href="#well" x="280" y="181.436"/>
+    <use id="q2r-4" href="#well" x="320" y="181.436"/>
+    <use id="q3r-4" href="#well" x="360" y="181.436"/>
+    <use id="q4r-4" href="#well" x="400" y="181.436"/>
+    <use id="q-1r-3" href="#well" x="220" y="216.077"/>
+    <use id="q0r-3" href="#well" x="260" y="216.077"/>
+    <use id="q1r-3" href="#well" x="300" y="216.077"/>
+    <use id="q2r-3" href="#well" x="340" y="216.077"/>
+    <use id="q3r-3" href="#well" x="380" y="216.077"/>
+    <use id="q4r-3" href="#well" x="420" y="216.077"/>
+    <use id="q-2r-2" href="#well" x="200" y="250.718"/>
+    <use id="q-1r-2" href="#well" x="240" y="250.718"/>
+    <use id="q0r-2" href="#well" x="280" y="250.718"/>
+    <use id="q1r-2" href="#well" x="320" y="250.718"/>
+    <use id="q2r-2" href="#well" x="360" y="250.718"/>
+    <use id="q3r-2" href="#well" x="400" y="250.718"/>
+    <use id="q4r-2" href="#well" x="440" y="250.718"/>
+    <use id="q-3r-1" href="#well" x="180" y="285.359"/>
+    <use id="q-2r-1" href="#well" x="220" y="285.359"/>
+    <use id="q-1r-1" href="#well" x="260" y="285.359"/>
+    <use id="q0r-1" href="#well" x="300" y="285.359"/>
+    <use id="q1r-1" href="#well" x="340" y="285.359"/>
+    <use id="q2r-1" href="#well" x="380" y="285.359"/>
+    <use id="q3r-1" href="#well" x="420" y="285.359"/>
+    <use id="q4r-1" href="#well" x="460" y="285.359"/>
+    <use id="q-4r0" href="#well" x="160" y="320.000"/>
+    <use id="q-3r0" href="#well" x="200" y="320.000"/>
+    <use id="q-2r0" href="#well" x="240" y="320.000"/>
+    <use id="q-1r0" href="#well" x="280" y="320.000"/>
+    <use id="q0r0" href="#well" x="320" y="320.000"/>
+    <use id="q1r0" href="#well" x="360" y="320.000"/>
+    <use id="q2r0" href="#well" x="400" y="320.000"/>
+    <use id="q3r0" href="#well" x="440" y="320.000"/>
+    <use id="q4r0" href="#well" x="480" y="320.000"/>
+    <use id="q-4r1" href="#well" x="180" y="354.641"/>
+    <use id="q-3r1" href="#well" x="220" y="354.641"/>
+    <use id="q-2r1" href="#well" x="260" y="354.641"/>
+    <use id="q-1r1" href="#well" x="300" y="354.641"/>
+    <use id="q0r1" href="#well" x="340" y="354.641"/>
+    <use id="q1r1" href="#well" x="380" y="354.641"/>
+    <use id="q2r1" href="#well" x="420" y="354.641"/>
+    <use id="q3r1" href="#well" x="460" y="354.641"/>
+    <use id="q-4r2" href="#well" x="200" y="389.282"/>
+    <use id="q-3r2" href="#well" x="240" y="389.282"/>
+    <use id="q-2r2" href="#well" x="280" y="389.282"/>
+    <use id="q-1r2" href="#well" x="320" y="389.282"/>
+    <use id="q0r2" href="#well" x="360" y="389.282"/>
+    <use id="q1r2" href="#well" x="400" y="389.282"/>
+    <use id="q2r2" href="#well" x="440" y="389.282"/>
+    <use id="q-4r3" href="#well" x="220" y="423.923"/>
+    <use id="q-3r3" href="#well" x="260" y="423.923"/>
+    <use id="q-2r3" href="#well" x="300" y="423.923"/>
+    <use id="q-1r3" href="#well" x="340" y="423.923"/>
+    <use id="q0r3" href="#well" x="380" y="423.923"/>
+    <use id="q1r3" href="#well" x="420" y="423.923"/>
+    <use id="q-4r4" href="#well" x="240" y="458.564"/>
+    <use id="q-3r4" href="#well" x="280" y="458.564"/>
+    <use id="q-2r4" href="#well" x="320" y="458.564"/>
+    <use id="q-1r4" href="#well" x="360" y="458.564"/>
+    <use id="q0r4" href="#well" x="400" y="458.564"/>
+  </g>
+  <g id="north-holes">
+    <use id="q4r-8" href="#well" x="320" y="42.872"/>
+    <use id="q3r-7" href="#well" x="300" y="77.513"/>
+    <use id="q4r-7" href="#well" x="340" y="77.513"/>
+    <use id="q2r-6" href="#well" x="280" y="112.154"/>
+    <use id="q3r-6" href="#well" x="320" y="112.154"/>
+    <use id="q4r-6" href="#well" x="360" y="112.154"/>
+    <use id="q1r-5" href="#well" x="260" y="146.795"/>
+    <use id="q2r-5" href="#well" x="300" y="146.795"/>
+    <use id="q3r-5" href="#well" x="340" y="146.795"/>
+    <use id="q4r-5" href="#well" x="380" y="146.795"/>
+  </g>
+  <g id="northeast-holes">
+    <use id="q5r-4" href="#well" x="440" y="181.436"/>
+    <use id="q6r-4" href="#well" x="480" y="181.436"/>
+    <use id="q7r-4" href="#well" x="520" y="181.436"/>
+    <use id="q8r-4" href="#well" x="560" y="181.436"/>
+    <use id="q5r-3" href="#well" x="460" y="216.077"/>
+    <use id="q6r-3" href="#well" x="500" y="216.077"/>
+    <use id="q7r-3" href="#well" x="540" y="216.077"/>
+    <use id="q5r-2" href="#well" x="480" y="250.718"/>
+    <use id="q6r-2" href="#well" x="520" y="250.718"/>
+    <use id="q5r-1" href="#well" x="500" y="285.359"/>
+  </g>
+  <g id="southeast-holes">
+    <use id="q4r1" href="#well" x="500" y="354.641"/>
+    <use id="q3r2" href="#well" x="480" y="389.282"/>
+    <use id="q4r2" href="#well" x="520" y="389.282"/>
+    <use id="q2r3" href="#well" x="460" y="423.923"/>
+    <use id="q3r3" href="#well" x="500" y="423.923"/>
+    <use id="q4r3" href="#well" x="540" y="423.923"/>
+    <use id="q1r4" href="#well" x="440" y="458.564"/>
+    <use id="q2r4" href="#well" x="480" y="458.564"/>
+    <use id="q3r4" href="#well" x="520" y="458.564"/>
+    <use id="q4r4" href="#well" x="560" y="458.564"/>
+  </g>
+  <g id="south-holes">
+    <use id="q-4r5" href="#well" x="260" y="493.205"/>
+    <use id="q-3r5" href="#well" x="300" y="493.205"/>
+    <use id="q-2r5" href="#well" x="340" y="493.205"/>
+    <use id="q-1r5" href="#well" x="380" y="493.205"/>
+    <use id="q-4r6" href="#well" x="280" y="527.846"/>
+    <use id="q-3r6" href="#well" x="320" y="527.846"/>
+    <use id="q-2r6" href="#well" x="360" y="527.846"/>
+    <use id="q-4r7" href="#well" x="300" y="562.487"/>
+    <use id="q-3r7" href="#well" x="340" y="562.487"/>
+    <use id="q-4r8" href="#well" x="320" y="597.128"/>
+  </g>
+  <g id="southwest-holes">
+    <use id="q-5r1" href="#well" x="140" y="354.641"/>
+    <use id="q-6r2" href="#well" x="120" y="389.282"/>
+    <use id="q-5r2" href="#well" x="160" y="389.282"/>
+    <use id="q-7r3" href="#well" x="100" y="423.923"/>
+    <use id="q-6r3" href="#well" x="140" y="423.923"/>
+    <use id="q-5r3" href="#well" x="180" y="423.923"/>
+    <use id="q-8r4" href="#well" x="80" y="458.564"/>
+    <use id="q-7r4" href="#well" x="120" y="458.564"/>
+    <use id="q-6r4" href="#well" x="160" y="458.564"/>
+    <use id="q-5r4" href="#well" x="200" y="458.564"/>
+  </g>
+  <g id="northwest-holes">
+    <use id="q-4r-4" href="#well" x="80" y="181.436"/>
+    <use id="q-3r-4" href="#well" x="120" y="181.436"/>
+    <use id="q-2r-4" href="#well" x="160" y="181.436"/>
+    <use id="q-1r-4" href="#well" x="200" y="181.436"/>
+    <use id="q-4r-3" href="#well" x="100" y="216.077"/>
+    <use id="q-3r-3" href="#well" x="140" y="216.077"/>
+    <use id="q-2r-3" href="#well" x="180" y="216.077"/>
+    <use id="q-4r-2" href="#well" x="120" y="250.718"/>
+    <use id="q-3r-2" href="#well" x="160" y="250.718"/>
+    <use id="q-4r-1" href="#well" x="140" y="285.359"/>
+  </g>
+</svg>

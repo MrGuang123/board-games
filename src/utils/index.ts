@@ -1,0 +1,8 @@
+export { requestAiMove } from '@/utils/aiClient'
+export { pointToWorld, worldToPoint } from '@/utils/coords'
+export { clamp01, easeInOutCubic, easeInQuad, easeOutBack, easeOutCubic, linear } from '@/utils/easing'
+export { formatDuration, cn } from '@/utils/format'
+export { prefersReducedMotion, useReducedMotion } from '@/utils/motion'
+export { play, unlockAudio } from '@/utils/sound'
+export { supportsWebGL2 } from '@/utils/webgl'
+export { cameraPosition, defaultCameraDistance } from '@/utils/camera'

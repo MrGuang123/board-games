@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>黑方・炮</title>
+  <defs>
+    <linearGradient id="face" x2=".55" y2="1">
+      <stop stop-color="#fff4dd"/>
+      <stop offset=".57" stop-color="#f0d6a9"/>
+      <stop offset="1" stop-color="#e5bc80"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="34" r="29.3" fill="#331e14" opacity=".26"/>
+  <circle cx="32" cy="32.6" r="28.6" fill="#565752"/>
+  <circle cx="32" cy="31" r="28.1" fill="url(#face)" stroke="#353a37" stroke-width="1.7"/>
+  <path d="M10.4 17.3a25.3 25.3 0 0 1 39.5 -5.4" fill="none" stroke="#fff7e6"
+        stroke-linecap="round" opacity=".7"/>
+  <circle cx="32" cy="31" r="23.75" fill="none" stroke="#303733" stroke-width="2.05"
+          stroke-dasharray="29.5 7.8" stroke-dashoffset="14.75"/>
+  <g transform="translate(11 9) scale(.42)" fill="none" stroke="#222624"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 31L17 49 M29 48L39 36 M47 28H87 Q87 54 82 63Q80 68 74 67H71" stroke-width="6.5"/>
+    <path d="M25 15V48Q25 72 11 89 M23 64L38 82 M51 15Q46 34 37 41 M45 43H68V62H47V80Q47 88 56 88H80Q88 88 90 77" stroke-width="8"/>
+  </g>
+</svg>

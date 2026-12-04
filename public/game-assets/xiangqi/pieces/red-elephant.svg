@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>紅方・相</title>
+  <defs>
+    <linearGradient id="face" x2=".55" y2="1">
+      <stop stop-color="#fff4dd"/>
+      <stop offset=".57" stop-color="#f0d6a9"/>
+      <stop offset="1" stop-color="#e5bc80"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="34" r="29.3" fill="#331e14" opacity=".26"/>
+  <circle cx="32" cy="32.6" r="28.6" fill="#8e5136"/>
+  <circle cx="32" cy="31" r="28.1" fill="url(#face)" stroke="#793027" stroke-width="1.7"/>
+  <path d="M10.4 17.3a25.3 25.3 0 0 1 39.5 -5.4" fill="none" stroke="#fff7e6"
+        stroke-linecap="round" opacity=".7"/>
+  <circle cx="32" cy="31" r="23.75" fill="none" stroke="#9b3a2d" stroke-width="1.85"/>
+  <g transform="translate(11 9) scale(.42)" fill="none" stroke="#86281f"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 34H42 M54 38H87 M54 60H87 M54 81H87" stroke-width="6.5"/>
+    <path d="M26 14V90 M25 35Q23 51 8 67 M27 41L42 57 M53 89V20H88V89" stroke-width="8"/>
+  </g>
+</svg>

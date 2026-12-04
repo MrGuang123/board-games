@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>上一步終點</title>
+  <path d="M32 4l4 4-4 4-4-4z M32 52l4 4-4 4-4-4z M4 32l4-4 4 4-4 4z M52 32l4-4 4 4-4 4z" fill="#60532d" stroke="#fff4ce" stroke-width="1.6"
+        stroke-linejoin="round"/>
+</svg>
