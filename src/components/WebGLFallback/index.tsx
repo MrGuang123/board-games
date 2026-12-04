@@ -8,8 +8,11 @@ export function WebGLFallback() {
       <p className="max-w-md leading-7 text-body">
         当前浏览器不支持 WebGL 2。请使用最新版 Chrome、Safari 或 Edge 打开。
       </p>
-      <Link to="/" className={buttonClass('primary')}>
-        返回首页
+      <Link to="/gomoku" className={buttonClass('primary')}>
+        返回五子棋
+      </Link>
+      <Link to="/" className={buttonClass()}>
+        全部棋种
       </Link>
     </main>
   )

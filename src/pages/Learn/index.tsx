@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { buttonClass } from '@/components/Button/styles'
+import { Rhyme } from '@/components/Rhyme'
+import { GOMOKU_RHYME } from '@/content/rhymes'
 import { LeaveMatchUi } from '@/components/LearnDesk'
 import { COACH_LESSONS, LESSONS, LEARN_STAGES, learningLink, orderedRecords } from '@/content/learn'
 import type { Lesson } from '@/learn/types'
@@ -25,11 +27,15 @@ export function Learn() {
       <LeaveMatchUi />
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <nav className="flex flex-wrap gap-2">
-          <Link to="/" className={buttonClass('secondary')}>返回首页</Link>
+          <Link to="/gomoku" className={buttonClass('secondary')}>返回五子棋</Link>
+          <Link to="/" className={buttonClass('secondary')}>全部棋种</Link>
           {inProgress ? <Link to="/play" className={buttonClass('secondary')}>返回对局</Link> : null}
         </nav>
         <header>
           <h1 className="font-serif text-4xl text-title">学棋</h1>
+          <div className="mt-4">
+            <Rhyme lines={GOMOKU_RHYME.lines} compact />
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {destination.to !== '/learn' ? <Link to={destination.to} className={buttonClass('primary')}>{destination.label}</Link> : null}
             <Link to="/learn/guide" className={buttonClass('secondary')}>查看规则</Link>

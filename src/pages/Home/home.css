@@ -1,89 +1,73 @@
 .home-scene {
   background:
-    radial-gradient(ellipse at 68% 55%, #493223b3, transparent 60%),
-    radial-gradient(ellipse at 30% 18%, #33211b, transparent 66%),
+    radial-gradient(ellipse at 76% 53%, #66401eaa, transparent 57%),
+    radial-gradient(ellipse at 24% 22%, #422a1e, transparent 65%),
     #120e0c;
-}
-
-.home-wrap {
-  width: min(100%, 92rem);
-  min-height: 100%;
-  margin-inline: auto;
-  padding-inline: max(1rem, 5vw, env(safe-area-inset-left));
-  padding-bottom: max(.5rem, env(safe-area-inset-bottom));
 }
 
 .home-layout {
   display: grid;
-  grid-template-columns: minmax(18rem, .88fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(17rem, .85fr) minmax(0, 1.2fr);
+  gap: clamp(.75rem, 3vw, 3rem);
   align-items: center;
-  min-height: calc(100svh - 4rem);
+  min-height: calc(100svh - 7rem);
 }
 
 .home-copy {
-  position: relative;
-  z-index: 1;
-  padding-block: 1rem 3rem;
+  padding-block: 1rem 2rem;
 }
 
 .home-copy h1 {
-  font-size: clamp(3.8rem, 8.2vw, 7.6rem);
-  line-height: 1.04;
+  font-size: clamp(3.2rem, 7.6vw, 6.4rem);
+  line-height: 1.08;
   letter-spacing: .04em;
-  text-shadow: 0 .12em .55em #170e0c;
+}
+
+.home-guide {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: .65rem;
+  padding: .3rem .8rem .3rem .4rem;
+  border: 1px solid #ddb26a34;
+  border-radius: 1rem;
+  background: #ffd58c0b;
 }
 
 .home-board {
   position: relative;
   isolation: isolate;
   pointer-events: none;
-  height: min(68svh, 41rem);
-  min-height: 14rem;
-  margin-inline: -3rem -2rem;
+  height: min(64svh, 36rem);
+  min-height: 13rem;
 }
 
 .home-board::before {
   content: '';
   position: absolute;
-  inset: 4% 0;
+  inset: 3% 0;
   z-index: -1;
-  background: radial-gradient(ellipse, #c5894260, transparent 68%);
+  background: radial-gradient(ellipse, #d5914a48, transparent 68%);
 }
-
-.home-partners {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.2rem;
-  pointer-events: none;
-}
-
-.home-partners .coach-portrait { width: clamp(4.5rem, 12vw, 7.5rem); }
-.home-partners .coach:nth-child(2) .coach-character { animation-delay: 90ms; }
 
 @media (max-width: 680px) and (orientation: portrait) {
-  .home-wrap { padding-inline: 1.1rem; }
-
   .home-layout {
     grid-template-columns: 1fr;
     align-content: start;
+    gap: .15rem;
     min-height: auto;
   }
 
-  .home-copy { padding: .75rem 0 0; }
+  .home-copy { padding: .8rem 0 0; }
 
   .home-board {
-    height: clamp(13rem, 62vw, 20rem);
+    height: clamp(13rem, 76vw, 22rem);
     min-height: 0;
-    margin: 0 -.6rem;
   }
-
-  .home-partners { margin-top: .3rem; }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
   .home-copy h1 { font-size: clamp(2.7rem, 7vw, 4.2rem); }
-  .home-copy { padding-block: .25rem 1.1rem; }
-  .home-board { margin-inline: -.6rem; }
-  .home-partners { margin-top: .35rem; }
+  .home-copy { padding-block: .35rem .7rem; }
+  .home-actions { margin-top: .65rem; }
+  .home-guide { margin-top: .25rem; }
 }

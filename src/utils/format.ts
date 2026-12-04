@@ -8,3 +8,10 @@ export function formatDuration(ms: number): string {
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ')
 }
+
+export function joinSentences(parts: Array<string | null | undefined>): string {
+  return parts.filter((part): part is string => Boolean(part)).reduce((line, part) => {
+    if (!line) return part
+    return /[。！？]$/.test(line) ? `${line}${part}` : `${line}。${part}`
+  }, '')
+}

@@ -2,15 +2,22 @@ import { create } from 'zustand'
 import { persist, type PersistOptions, type PersistStorage } from 'zustand/middleware'
 import { defaultMatchConfig } from '@/game/match'
 import type { AiLevel, MatchConfig, Player } from '@/game/types'
+import { sanitizeConfirm, type ConfirmMode } from '@/utils/confirm'
 
 export type ReducedMotionSetting = 'system' | 'on' | 'off'
+
+export const MOTION_OPTIONS: { value: ReducedMotionSetting; label: string }[] = [
+  { value: 'system', label: '跟随系统' },
+  { value: 'on', label: '开' },
+  { value: 'off', label: '关' },
+]
 export type BoardView = '2d' | '3d'
 export type Presentation = 'standard' | 'playful' | 'simple'
 
 export type SettingsData = {
   sound: boolean
   showCoordinates: boolean
-  touchConfirm: boolean
+  confirm: ConfirmMode
   reducedMotion: ReducedMotionSetting
   boardView: BoardView
   presentation: Presentation
@@ -21,7 +28,7 @@ export type SettingsData = {
 type SettingsStore = SettingsData & {
   setSound: (sound: boolean) => void
   setShowCoordinates: (showCoordinates: boolean) => void
-  setTouchConfirm: (touchConfirm: boolean) => void
+  setConfirm: (confirm: ConfirmMode) => void
   setReducedMotion: (reducedMotion: ReducedMotionSetting) => void
   setBoardView: (boardView: BoardView) => void
   setPresentation: (presentation: Presentation) => void
@@ -29,16 +36,11 @@ type SettingsStore = SettingsData & {
   setLastMatchConfig: (lastMatchConfig: MatchConfig) => void
 }
 
-export function detectCoarsePointer(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-  return window.matchMedia('(pointer: coarse)').matches
-}
-
 export function defaultSettings(): SettingsData {
   return {
     sound: true,
     showCoordinates: true,
-    touchConfirm: detectCoarsePointer(),
+    confirm: 'touch',
     reducedMotion: 'system',
     boardView: '3d',
     presentation: 'standard',
@@ -80,7 +82,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     sound: typeof data.sound === 'boolean' ? data.sound : defaults.sound,
     showCoordinates:
       typeof data.showCoordinates === 'boolean' ? data.showCoordinates : defaults.showCoordinates,
-    touchConfirm: typeof data.touchConfirm === 'boolean' ? data.touchConfirm : defaults.touchConfirm,
+    confirm: sanitizeConfirm(data.confirm, data.touchConfirm),
     reducedMotion: isReducedMotion(data.reducedMotion) ? data.reducedMotion : defaults.reducedMotion,
     boardView: data.boardView === '2d' || data.boardView === '3d' ? data.boardView : defaults.boardView,
     presentation:
@@ -147,7 +149,7 @@ const persistOptions: PersistOptions<SettingsStore, SettingsData> = {
   partialize: (state) => ({
     sound: state.sound,
     showCoordinates: state.showCoordinates,
-    touchConfirm: state.touchConfirm,
+    confirm: state.confirm,
     reducedMotion: state.reducedMotion,
     boardView: state.boardView,
     presentation: state.presentation,
@@ -166,7 +168,7 @@ export const useSettings = create<SettingsStore>()(
       ...defaultSettings(),
       setSound: (sound) => set({ sound }),
       setShowCoordinates: (showCoordinates) => set({ showCoordinates }),
-      setTouchConfirm: (touchConfirm) => set({ touchConfirm }),
+      setConfirm: (confirm) => set({ confirm }),
       setReducedMotion: (reducedMotion) => set({ reducedMotion }),
       setBoardView: (boardView) => set({ boardView }),
       setPresentation: (presentation) => set({ presentation }),

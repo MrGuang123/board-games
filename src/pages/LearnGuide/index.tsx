@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { buttonClass } from '@/components/Button/styles'
+import { Rhyme } from '@/components/Rhyme'
+import { GOMOKU_RHYME } from '@/content/rhymes'
 import { LeaveMatchUi } from '@/components/LearnDesk'
 import { GUIDE_SECTIONS } from '@/content/learn'
 import type { GuideBlock } from '@/learn/types'
@@ -13,6 +15,9 @@ export function LearnGuide() {
           返回学棋
         </Link>
         <h1 className="mt-6 font-serif text-4xl text-title">怎么下</h1>
+        <div className="mt-4">
+          <Rhyme lines={GOMOKU_RHYME.lines} compact />
+        </div>
         {GUIDE_SECTIONS.map((section, index) => (
           <section key={section.id} className="mt-8">
             <h2 className="font-serif text-2xl text-title">

@@ -1,0 +1,273 @@
+.lobby {
+  height: 100svh;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 67% 22%, #573a29 0%, transparent 58%),
+    radial-gradient(ellipse at 6% 80%, #33201b 0%, transparent 62%),
+    #170f0d;
+}
+
+.lobby-wrap {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding:
+    max(clamp(1rem, 5svh, 3rem), env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+}
+
+.lobby-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem;
+}
+
+.lobby-intro p {
+  margin-top: .45rem;
+  color: #f0dabe;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.lobby-intro .coach-portrait { width: clamp(4.7rem, 12vw, 9rem); }
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.6rem, 1.5vw, 1.2rem);
+  margin-top: clamp(.85rem, 3.5vw, 1.75rem);
+}
+
+.game-card {
+  --card-bg: #f7e7cd;
+  --card-ink: #482c15;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #fff1ce55;
+  border-radius: clamp(.95rem, 2vw, 1.45rem);
+  background: var(--card-bg);
+  color: #31231b;
+  box-shadow: 0 .7rem 1.5rem #120b0980;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.game-card--checkers {
+  --card-bg: #e1eddd;
+  --card-ink: #24503d;
+}
+
+.game-card--xiangqi {
+  --card-bg: #f1dfd4;
+  --card-ink: #70362f;
+}
+
+.game-card__entry {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr;
+  color: inherit;
+  text-decoration: none;
+}
+
+.game-card__entry:focus-visible {
+  z-index: 1;
+  border-radius: inherit;
+  outline: 3px solid #c37925;
+  outline-offset: -4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .9rem 1.8rem #120b09a8;
+  }
+}
+
+.game-card:active { transform: scale(.985); }
+
+.game-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 52% 58%, #996b40, #4a2b20 74%);
+}
+
+.game-card--checkers .game-art { background: radial-gradient(ellipse at 52% 58%, #478277, #1a423a 76%); }
+.game-card--xiangqi .game-art { background: radial-gradient(ellipse at 52% 58%, #975446, #542a26 78%); }
+
+.gomoku-miniature {
+  display: grid;
+  place-items: center;
+  width: 53%;
+  padding: 6%;
+  aspect-ratio: 1;
+  border: 1px solid #ffe8aa;
+  border-radius: .6rem;
+  background: linear-gradient(145deg, #f2ce84, #d69b59);
+  box-shadow: 0 .3rem 0 #8b562e, 0 .75rem 1rem #20110bad;
+  transform: rotate(-9deg);
+}
+
+.gomoku-miniature__grid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #845530;
+  background-image:
+    linear-gradient(to right, #79502b90 1px, transparent 1px),
+    linear-gradient(to bottom, #79502b90 1px, transparent 1px);
+  background-size: calc(100% / 6) calc(100% / 6);
+}
+
+.gomoku-miniature__line {
+  position: absolute;
+  top: 50%;
+  left: 9%;
+  right: 9%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 999px;
+  background: #ffdf87;
+  box-shadow: 0 0 .55rem #fff0b8ad;
+  transform: translateY(-50%);
+}
+
+.gomoku-miniature__line i {
+  width: 86%;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #605452, #242020 72%);
+  box-shadow: 0 1px 2px #33231999;
+}
+
+.game-art__star {
+  width: 58%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 .5rem .55rem #10251db3);
+  transform: rotate(8deg);
+}
+
+.game-art__chess-board {
+  position: absolute;
+  top: 12%;
+  width: 75%;
+  opacity: .68;
+  transform: rotate(-8deg);
+}
+
+.game-art__chess-pieces {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88%;
+}
+
+.game-art__chess-pieces img {
+  width: 31%;
+  filter: drop-shadow(0 .25rem .3rem #311213b3);
+}
+
+.game-art__chess-pieces img:first-child { transform: translateY(9%) rotate(-11deg); }
+.game-art__chess-pieces img:last-child { transform: translateY(9%) rotate(11deg); }
+
+.game-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: .3rem;
+  padding: clamp(.65rem, 1.65vw, 1.2rem);
+}
+
+.game-copy h2 {
+  color: var(--card-ink);
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+  line-height: 1.15;
+}
+
+.game-copy p { line-height: 1.4; }
+
+.game-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-top: auto;
+  padding-top: .3rem;
+  color: var(--card-ink);
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.game-action svg { transform: rotate(180deg); }
+
+.game-progress:empty { display: none; }
+
+.game-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  border-top: 1px solid #3624102b;
+  padding-inline: clamp(.65rem, 1.65vw, 1.2rem);
+  color: var(--card-ink);
+  font-size: .875rem;
+}
+
+.game-progress a,
+.game-progress span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.game-progress a {
+  padding-inline: .4rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .lobby-grid { grid-template-columns: 1fr; }
+
+  .game-card__entry {
+    grid-template-columns: minmax(6.7rem, 34%) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    min-height: 6.7rem;
+  }
+
+  .game-art { aspect-ratio: auto; }
+  .gomoku-miniature { width: 73%; padding: 8%; }
+  .game-art__star { width: 82%; }
+  .game-art__chess-board { top: 15%; width: 86%; }
+  .game-copy p { font-size: .93rem; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .lobby-wrap { padding-top: max(.65rem, env(safe-area-inset-top)); }
+  .lobby-intro h1 { font-size: clamp(2.15rem, 6.3vw, 3.3rem); }
+  .lobby-intro .coach-portrait { width: min(9vw, 4.7rem); }
+  .lobby-grid { margin-top: .65rem; }
+  .game-art { aspect-ratio: 2 / 1; }
+  .gomoku-miniature { width: 45%; }
+  .game-art__star { width: 50%; }
+  .game-copy h2 { font-size: clamp(1.2rem, 3.8vw, 1.8rem); }
+  .game-copy p { font-size: .88rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card { transition: none; }
+  .game-card:hover, .game-card:active { transform: none; }
+}
+
+[data-motion='reduce'] .game-card { transition: none; }
+[data-motion='reduce'] .game-card:hover, [data-motion='reduce'] .game-card:active { transform: none; }

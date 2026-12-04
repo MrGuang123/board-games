@@ -9,6 +9,7 @@ import type { Cell, Move, Player, Point, WinLine } from '@/game/types'
 import { useSettings } from '@/stores/settings'
 import { useUi } from '@/stores/ui'
 import { createBoardGesture } from '@/utils/boardGesture'
+import { needsConfirm } from '@/utils/confirm'
 import { supportsWebGL2 } from '@/utils/webgl'
 import './style.css'
 
@@ -67,7 +68,7 @@ export function BoardSurface({
   onReady,
 }: BoardSurfaceProps) {
   const view = useSettings((state) => state.boardView)
-  const touchConfirm = useSettings((state) => state.touchConfirm)
+  const confirm = useSettings((state) => state.confirm)
   const [webgl] = useState(supportsWebGL2)
   const [contextLost, setContextLost] = useState(false)
   const pending = useUi((state) => state.pendingPoint)
@@ -100,6 +101,8 @@ export function BoardSurface({
   const availablePreview = active && preview && input && !getCell(input.board, preview) ? preview : null
   const visibleMoves = moves ?? (mode === 'showcase' ? DEMO_MOVES : [])
   const activeNotice = notice?.key === resetKey ? notice?.text : undefined
+  const feedback = pendingPoint ? `${formatPoint(pendingPoint)} 待确认` :
+    activeNotice ?? (fallback ? '已使用平面棋盘' : '')
 
   const notify = (text: string) => setNotice({ key: resetKey, text })
   const cancel = () => {
@@ -140,7 +143,7 @@ export function BoardSurface({
   const onPointerPoint = (point: Point | null, pointerId: number) => {
     const pointerType = gesture.take(pointerId)
     if (pointerType === null) return
-    choose(point, pointerType === 'touch' && touchConfirm)
+    choose(point, needsConfirm(confirm, pointerType))
   }
 
   const onHover = (point: Point | null, pointerType: string) => {
@@ -169,7 +172,7 @@ export function BoardSurface({
     }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      if (!event.repeat) choose(keyboardPoint)
+      if (!event.repeat) choose(keyboardPoint, needsConfirm(useSettings.getState().confirm, 'keyboard'))
     } else if (event.key === 'Escape') {
       cancel()
     }
@@ -248,23 +251,21 @@ export function BoardSurface({
         <div className="board-surface__controls">
           <p id={hintId} className="sr-only">用方向键选择交叉点，按回车或空格落子。</p>
           <p className="sr-only" aria-live="polite">{keyboardNotice}</p>
-          {pendingPoint ? (
-            <div className="board-surface__confirmation">
-              <span aria-live="polite">{formatPoint(pendingPoint)} 待确认</span>
-              <button type="button" onClick={(event) => {
-                choose(pendingPoint)
-                if (!event.detail) surface.current?.focus()
-              }}>落子</button>
-              <button type="button" onClick={(event) => {
-                cancel()
-                if (!event.detail) surface.current?.focus()
-              }}>取消</button>
-            </div>
-          ) : (
-            <p className="board-surface__notice" aria-live="polite">
-              {activeNotice ?? (fallback ? '已使用平面棋盘' : '')}
-            </p>
-          )}
+          <div className={pendingPoint ? 'board-surface__confirmation' : undefined}>
+            <p className="board-surface__notice" role="status">{feedback}</p>
+            {pendingPoint ? (
+              <>
+                <button type="button" onClick={(event) => {
+                  choose(pendingPoint)
+                  if (!event.detail) surface.current?.focus()
+                }}>落子</button>
+                <button type="button" onClick={(event) => {
+                  cancel()
+                  if (!event.detail) surface.current?.focus()
+                }}>取消</button>
+              </>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

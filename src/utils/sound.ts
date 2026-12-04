@@ -119,8 +119,7 @@ function playDraw(ctx: AudioContext): void {
   tone(ctx, 493.88, 0.4, 0.16, 0.14)
 }
 
-export function play(name: SoundName, player: Player = 'black'): void {
-  if (!useSettings.getState().sound) return
+export function playEffect(name: SoundName, player: Player = 'black'): void {
   const now = performance.now()
   const previous = lastPlayed.get(name) ?? -Infinity
   if (now - previous < 50) return
@@ -134,4 +133,9 @@ export function play(name: SoundName, player: Player = 'black'): void {
   else if (name === 'win') playWin(ctx)
   else if (name === 'lose') playLose(ctx)
   else playDraw(ctx)
+}
+
+export function play(name: SoundName, player: Player = 'black'): void {
+  if (!useSettings.getState().sound) return
+  playEffect(name, player)
 }

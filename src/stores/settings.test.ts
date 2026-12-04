@@ -10,7 +10,8 @@ describe('设置校验', () => {
       sanitizeSettings({
         sound: false,
         showCoordinates: false,
-        touchConfirm: true,
+        confirm: 'always',
+        touchConfirm: false,
         reducedMotion: 'on',
         showMoveNumbers: true,
         extra: 1,
@@ -18,7 +19,7 @@ describe('设置校验', () => {
     ).toMatchObject({
       sound: false,
       showCoordinates: false,
-      touchConfirm: true,
+      confirm: 'always',
       reducedMotion: 'on',
       showMoveNumbers: true,
     })
@@ -29,6 +30,9 @@ describe('设置校验', () => {
       human: 'white',
     })
     expect(sanitizeSettings(null).lastMatchConfig).toEqual({ mode: 'ai', level: 'medium', human: 'black' })
+    expect(sanitizeSettings(null).confirm).toBe('touch')
+    expect(sanitizeSettings({ touchConfirm: false }).confirm).toBe('off')
+    expect(sanitizeSettings({ touchConfirm: true }).confirm).toBe('touch')
   })
 
   it('在现有设置中补充棋盘与表现默认值，并保留切换后的值', () => {

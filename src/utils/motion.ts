@@ -29,16 +29,20 @@ function subscribeToSystemMotion(listener: () => void) {
   }
 }
 
-function resolveMotion(mode: ReducedMotionSetting, system: boolean) {
+export function motionReduced(mode: ReducedMotionSetting, system: boolean) {
   return mode === 'on' || (mode === 'system' && system)
 }
 
+export function useSystemReducedMotion(): boolean {
+  return useSyncExternalStore(subscribeToSystemMotion, readSystemMotion, () => false)
+}
+
 export function prefersReducedMotion(): boolean {
-  return resolveMotion(useSettings.getState().reducedMotion, readSystemMotion())
+  return motionReduced(useSettings.getState().reducedMotion, readSystemMotion())
 }
 
 export function useReducedMotion(): boolean {
   const mode = useSettings((state) => state.reducedMotion)
-  const system = useSyncExternalStore(subscribeToSystemMotion, readSystemMotion, () => false)
-  return resolveMotion(mode, system)
+  const system = useSystemReducedMotion()
+  return motionReduced(mode, system)
 }

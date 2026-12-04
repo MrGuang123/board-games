@@ -4,6 +4,7 @@ import { Button } from '@/components/Button'
 import { buttonClass } from '@/components/Button/styles'
 import { Coach, type CoachEvent } from '@/components/Coach'
 import { Panel } from '@/components/Panel'
+import { RhymeCue } from '@/components/Rhyme'
 import type { LearnView } from '@/learn/view'
 
 export function LearnPanel({
@@ -34,6 +35,7 @@ export function LearnPanel({
           <h1 className="font-serif text-lg leading-tight text-title sm:text-2xl">{view.title}</h1>
           <p className="text-xs text-muted">{view.kicker}</p>
         </div>
+        {view.rhyme ? <RhymeCue line={view.rhyme} /> : null}
         <div className="mt-1 flex items-center gap-2" aria-live="polite">
           <Coach event={event} speaker={view.speaker} compact />
           <div>

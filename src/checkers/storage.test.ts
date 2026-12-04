@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { CHECKERS_MATCH_KEY, loadMatch, saveMatch, type CheckersStorage } from '@/checkers/storage'
+import { CHECKERS_LEARN_KEY, loadLearn, saveLearn } from '@/checkers/learnStorage'
+import { applyMove, createGame, legalMoves } from '@/checkers/rules'
+
+function memory(): CheckersStorage & { keys: () => string[] } {
+  const records = new Map<string, string>()
+  return {
+    getItem: (key) => records.get(key) ?? null,
+    setItem: (key, value) => { records.set(key, value) },
+    keys: () => [...records.keys()],
+  }
+}
+
+describe('跳棋存档', () => {
+  it('确认、停手和悔棋之后可以重放，损坏的存档不影响别的键', () => {
+    const storage = memory()
+    storage.setItem('five-in-a-row:match', '{"keep":true}')
+    const start = createGame()
+    const move = legalMoves(start)[0]
+    const played = applyMove(start, move)
+    if (!played.ok) throw new Error('开局应有合法着法')
+    const current = { first: 'coral' as const, events: played.state.events, startedAt: 10, endedAt: null }
+    expect(saveMatch(storage, { current, lastFinished: null })).toBeNull()
+    const loaded = loadMatch(storage)
+    expect(loaded.issue).toBeNull()
+    expect(loaded.current?.events).toEqual(current.events)
+    expect(storage.getItem('five-in-a-row:match')).toBe('{"keep":true}')
+
+    storage.setItem(CHECKERS_MATCH_KEY, '{')
+    expect(loadMatch(storage).issue).toBe('invalid')
+    expect(storage.keys().filter((key) => key.startsWith('five-in-a-row'))).toEqual(['five-in-a-row:match'])
+  })
+
+  it('学棋进度和棋谱手数分开保存，坏进度不会写成对局', () => {
+    const storage = memory()
+    saveLearn(storage, {
+      completedLessonIds: ['step'],
+      cursor: { lessonId: 'jump', sceneIndex: 1, events: [], hintLevel: 1 },
+      records: { route: { watch: 1, follow: 0, watched: false, followed: false } },
+      cursorIssue: false,
+    })
+    expect(loadLearn(storage).cursor?.lessonId).toBe('jump')
+    storage.setItem(CHECKERS_LEARN_KEY, '{"version":1,"completedLessonIds":["step"],"cursor":{"lessonId":"jump","sceneIndex":1,"events":[{"type":"play","side":"coral","move":{"kind":"step","from":"q0r0","to":"q9r9"}}],"hintLevel":0}}')
+    const broken = loadLearn(storage)
+    expect(broken.cursor).toBeNull()
+    expect(broken.cursorIssue).toBe(true)
+    expect(broken.completedLessonIds).toEqual(['step'])
+    expect(loadMatch(storage).current).toBeNull()
+  })
+})

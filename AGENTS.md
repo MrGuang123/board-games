@@ -26,7 +26,9 @@ npm run preview
 - `src/components` — 可复用组件，由 `index.ts` 统一导出
 - `src/stores` — zustand store，一个文件一份
 - `src/utils` — 工具函数，由 `index.ts` 统一导出
-- `src/game` — 棋盘状态与胜负判定
+- `src/game` — 五子棋棋盘状态与胜负判定
+- `src/checkers` — 六角星跳棋规则、选子和对局存档，不依赖 React
+- `src/xiangqi` — 中国象棋家庭规则、中文记谱、选子和对局存档，不依赖 React
 - `src/ai` — 人机对战引擎，可在 Web Worker 与测试中运行
 - `src/learn` — 学棋场面推进（阶段 11，见 `docs/modules/learn.md`）
 - `src/content` — 棋盘尺寸、课程和棋谱等静态内容

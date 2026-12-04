@@ -39,6 +39,14 @@ describe('棋盘指针手势', () => {
     expect(gesture.take(4)).toBeNull()
   })
 
+  it('非主键按下不会留下确认机会', () => {
+    const gesture = createBoardGesture()
+    const pointer = { ...touch(1), button: 2 }
+    expect(gesture.down(pointer)).toBe(false)
+    gesture.up(pointer)
+    expect(gesture.take(1)).toBeNull()
+  })
+
   it('鼠标用右键释放组合手势时不会落子', () => {
     const gesture = createBoardGesture()
     const pointer = { ...touch(1), pointerType: 'mouse' }

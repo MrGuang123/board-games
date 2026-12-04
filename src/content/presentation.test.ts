@@ -15,16 +15,18 @@ describe('清盘节奏', () => {
   })
 })
 
-describe('首页残局', () => {
-  it('按交替落子且尚未分出胜负', () => {
+describe('首页连五示例', () => {
+  it('按交替落子，最后一手让黑棋横向连成五颗', () => {
     let state = createInitialState()
     for (const move of DEMO_MOVES) {
       expect(move.player).toBe(state.currentPlayer)
       const result = placeStone(state, move.point)
       expect(result.ok).toBe(true)
       if (!result.ok) return
-      expect(result.state.status).toBe('playing')
       state = result.state
     }
+    expect(state.status).toBe('won')
+    expect(state.winner).toBe('black')
+    expect(state.winLines).toEqual([Array.from({ length: 5 }, (_, index) => ({ x: index + 5, y: 7 }))])
   })
 })

@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BackIcon, HelpIcon, LearnIcon, MenuIcon, NewGameIcon, SettingsIcon } from '@/components/Icon'
 import { IconButton } from '@/components/IconButton'
 import { matchStatus } from '@/components/matchText'
 import { PlayerCard } from '@/components/PlayerCard'
 import { Toolbar } from '@/components/Toolbar'
+import { formatPoint } from '@/game/notation'
 import { useGame } from '@/stores/game'
-import { useUi } from '@/stores/ui'
+import { useUi, type DialogId } from '@/stores/ui'
 import { cn } from '@/utils/format'
 
 export function Hud({ visible }: { visible: boolean }) {
@@ -15,14 +16,18 @@ export function Hud({ visible }: { visible: boolean }) {
   const winner = useGame((state) => state.winner)
   const current = useGame((state) => state.currentPlayer)
   const config = useGame((state) => state.config)
+  const lastMove = useGame((state) => state.moves.at(-1))
   const flashAt = useUi((state) => state.statusFlashAt)
   const text = matchStatus(status, winner, current, config)
+  const spokenStatus = lastMove
+    ? `最近一手，${lastMove.player === 'black' ? '黑棋' : '白棋'} ${formatPoint(lastMove.point)}。${text}`
+    : text
 
   return (
     <div className={cn('hud-shell transition-opacity duration-300', visible ? 'opacity-100' : 'opacity-0')}>
       <div className="hud-cluster">
         <div className="pointer-events-auto">
-          <IconButton label="返回首页" onClick={() => navigate('/')}>
+          <IconButton label="返回五子棋" onClick={() => navigate('/gomoku')}>
             <BackIcon />
           </IconButton>
         </div>
@@ -31,12 +36,14 @@ export function Hud({ visible }: { visible: boolean }) {
           <p
             role="status"
             aria-live="polite"
+            aria-atomic="true"
             className={cn(
               'status-swap min-w-16 text-center text-sm text-title sm:min-w-24 sm:text-base',
               flashAt ? 'status-flash' : false,
             )}
           >
-            <span key={`${text}-${flashAt ?? 0}`}>{text}</span>
+            <span className="sr-only">{spokenStatus}</span>
+            <span key={`${text}-${flashAt ?? 0}`} aria-hidden="true">{text}</span>
           </p>
           <PlayerCard player="white" />
         </div>
@@ -65,10 +72,21 @@ export function Hud({ visible }: { visible: boolean }) {
 
 function MobileMenu() {
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
+
+  const openDialog = (dialog: DialogId) => {
+    trigger.current?.focus()
+    setOpen(false)
+    useUi.getState().openDialog(dialog)
+  }
+
   return (
     <div className="relative sm:hidden">
-      <IconButton label="菜单" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <IconButton label="菜单" aria-expanded={open} onClick={(event) => {
+        trigger.current = event.currentTarget
+        setOpen((value) => !value)
+      }}>
         <MenuIcon />
       </IconButton>
       {open ? (
@@ -76,10 +94,7 @@ function MobileMenu() {
           <button
             type="button"
             className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm text-body hover:bg-white/5"
-            onClick={() => {
-              setOpen(false)
-              useUi.getState().openDialog('newGame')
-            }}
+            onClick={() => openDialog('newGame')}
           >
             新对局
           </button>
@@ -96,20 +111,14 @@ function MobileMenu() {
           <button
             type="button"
             className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm text-body hover:bg-white/5"
-            onClick={() => {
-              setOpen(false)
-              useUi.getState().openDialog('rules')
-            }}
+            onClick={() => openDialog('rules')}
           >
             玩法说明
           </button>
           <button
             type="button"
             className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm text-body hover:bg-white/5"
-            onClick={() => {
-              setOpen(false)
-              useUi.getState().openDialog('settings')
-            }}
+            onClick={() => openDialog('settings')}
           >
             设置
           </button>

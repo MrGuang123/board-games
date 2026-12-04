@@ -22,11 +22,11 @@ export function MatchReview() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-serif text-2xl text-title sm:text-3xl">对局回看</h1>
           <Link
-            to={fromResult ? '/play' : '/'}
+            to={fromResult ? '/play' : '/gomoku'}
             className={buttonClass()}
             onClick={fromResult ? () => useUi.getState().openDialog('result') : undefined}
           >
-            {fromResult ? '返回结算' : '返回首页'}
+            {fromResult ? '返回结算' : '返回五子棋'}
           </Link>
         </div>
         {lastFinished ? <MatchReplay key={lastFinished.endedAt} match={lastFinished} /> : (

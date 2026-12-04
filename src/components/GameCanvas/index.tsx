@@ -121,7 +121,7 @@ export function GameCanvas({
           key={stonesKey}
           moves={shownMoves}
           animateLatest={learn}
-          external={learn}
+          external={mode !== 'play'}
           winLines={learn ? winLines ?? [] : undefined}
         />
         {mode === 'play' ? (
@@ -219,7 +219,8 @@ function ShowcaseCamera() {
   const size = useThree((state) => state.size)
   useEffect(() => {
     const distance = defaultCameraDistance(size.width / Math.max(size.height, 1))
-    camera.position.copy(cameraPosition(18, 50, distance * 1.04))
+    // Leave room for the near corner as the showcase board rotates.
+    camera.position.copy(cameraPosition(18, 50, distance * 1.34))
     camera.lookAt(0, 0, 0)
   }, [camera, size.width, size.height])
   return null

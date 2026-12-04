@@ -1,4 +1,5 @@
 import { FILLER_NOTE, usesFillerCorners } from '@/content/learn'
+import { gomokuRhymeLine } from '@/content/rhymes'
 import { formatPoint } from '@/game/notation'
 import type { Player, Point } from '@/game/types'
 import type { Lesson } from '@/learn/types'
@@ -29,6 +30,7 @@ export type LearnView = {
   canBack: boolean
   inputEnabled: boolean
   hintPoints: Point[]
+  rhyme: string | null
 }
 
 export function describeSession(session: LearnSession, lesson: Lesson): LearnView {
@@ -62,6 +64,7 @@ export function describeSession(session: LearnSession, lesson: Lesson): LearnVie
       hintLabel: null,
       inputEnabled: false,
       hintPoints: [],
+      rhyme: gomokuRhymeLine(lesson.id, scene.id),
     }
   }
 
@@ -96,5 +99,6 @@ export function describeSession(session: LearnSession, lesson: Lesson): LearnVie
     hintLabel: writable && session.mistakes < 2 ? (session.mistakes === 0 ? '提示' : '再给一点提示') : null,
     inputEnabled: writable,
     hintPoints: activeHintPoints(session, lesson),
+    rhyme: gomokuRhymeLine(lesson.id, scene.id),
   }
 }

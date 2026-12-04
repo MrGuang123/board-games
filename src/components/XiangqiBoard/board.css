@@ -1,0 +1,26 @@
+.xiangqi-board {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  touch-action: none;
+}
+
+.xiangqi-board:focus-visible {
+  outline: none;
+}
+
+.xiangqi-board svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xiangqi-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.xiangqi-ghost {
+  opacity: 0.55;
+  pointer-events: none;
+}
