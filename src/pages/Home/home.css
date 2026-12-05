@@ -5,24 +5,6 @@
     #120e0c;
 }
 
-.home-layout {
-  display: grid;
-  grid-template-columns: minmax(17rem, .85fr) minmax(0, 1.2fr);
-  gap: clamp(.75rem, 3vw, 3rem);
-  align-items: center;
-  min-height: calc(100svh - 7rem);
-}
-
-.home-copy {
-  padding-block: 1rem 2rem;
-}
-
-.home-copy h1 {
-  font-size: clamp(3.2rem, 7.6vw, 6.4rem);
-  line-height: 1.08;
-  letter-spacing: .04em;
-}
-
 .home-guide {
   width: fit-content;
   max-width: 100%;
@@ -34,40 +16,16 @@
 }
 
 .home-board {
-  position: relative;
-  isolation: isolate;
+  display: block;
   pointer-events: none;
-  height: min(64svh, 36rem);
-  min-height: 13rem;
+  height: min(64svh, 29.4rem);
+  padding: 0;
 }
 
-.home-board::before {
-  content: '';
-  position: absolute;
-  inset: 3% 0;
-  z-index: -1;
-  background: radial-gradient(ellipse, #d5914a48, transparent 68%);
+@media (max-width: 700px) and (orientation: portrait) {
+  .home-board { height: min(50svh, 20rem); }
 }
 
-@media (max-width: 680px) and (orientation: portrait) {
-  .home-layout {
-    grid-template-columns: 1fr;
-    align-content: start;
-    gap: .15rem;
-    min-height: auto;
-  }
-
-  .home-copy { padding: .8rem 0 0; }
-
-  .home-board {
-    height: clamp(13rem, 76vw, 22rem);
-    min-height: 0;
-  }
-}
-
-@media (max-height: 480px) and (orientation: landscape) {
-  .home-copy h1 { font-size: clamp(2.7rem, 7vw, 4.2rem); }
-  .home-copy { padding-block: .35rem .7rem; }
-  .home-actions { margin-top: .65rem; }
+@media (max-height: 500px) and (orientation: landscape) {
   .home-guide { margin-top: .25rem; }
 }

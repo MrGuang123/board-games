@@ -30,9 +30,12 @@ type BoardSurfaceProps = {
   moves?: Move[]
   winLines?: WinLine[]
   hintPoints?: Point[]
+  hintStones?: readonly Point[]
+  recommendedPoint?: Point | null
   stonesKey?: string
   resetKey?: string | number
   showLastMove?: boolean
+  showConfirmationButtons?: boolean
   input?: BoardSurfaceInput
   onReady?: () => void
 }
@@ -61,9 +64,12 @@ export function BoardSurface({
   moves,
   winLines,
   hintPoints,
+  hintStones,
+  recommendedPoint,
   stonesKey,
   resetKey,
   showLastMove = true,
+  showConfirmationButtons = true,
   input,
   onReady,
 }: BoardSurfaceProps) {
@@ -97,6 +103,7 @@ export function BoardSurface({
 
   const focusPoint = keyboardFocused ? keyboardPoint : null
   const pendingPoint = active ? pending : null
+  const localConfirmationPoint = showConfirmationButtons ? pendingPoint : null
   const preview = pendingPoint ?? hover
   const availablePreview = active && preview && input && !getCell(input.board, preview) ? preview : null
   const visibleMoves = moves ?? (mode === 'showcase' ? DEMO_MOVES : [])
@@ -217,6 +224,8 @@ export function BoardSurface({
             moves={visibleMoves}
             winLines={winLines}
             hintPoints={hintPoints}
+            hintStones={hintStones}
+            recommendedPoint={recommendedPoint}
             keyboardPoint={focusPoint}
             previewPoint={availablePreview}
             previewPlayer={input?.player}
@@ -234,6 +243,8 @@ export function BoardSurface({
                 moves={moves}
                 winLines={winLines}
                 hintPoints={hintPoints}
+                hintStones={hintStones}
+                recommendedPoint={recommendedPoint}
                 stonesKey={stonesKey}
                 showLastMove={showLastMove}
                 keyboardPoint={focusPoint}
@@ -251,12 +262,12 @@ export function BoardSurface({
         <div className="board-surface__controls">
           <p id={hintId} className="sr-only">用方向键选择交叉点，按回车或空格落子。</p>
           <p className="sr-only" aria-live="polite">{keyboardNotice}</p>
-          <div className={pendingPoint ? 'board-surface__confirmation' : undefined}>
+          <div className={localConfirmationPoint ? 'board-surface__confirmation' : undefined}>
             <p className="board-surface__notice" role="status">{feedback}</p>
-            {pendingPoint ? (
+            {localConfirmationPoint ? (
               <>
                 <button type="button" onClick={(event) => {
-                  choose(pendingPoint)
+                  choose(localConfirmationPoint)
                   if (!event.detail) surface.current?.focus()
                 }}>落子</button>
                 <button type="button" onClick={(event) => {

@@ -1,5 +1,4 @@
 import {
-  cloneBoard,
   crossedRiver,
   findGeneral,
   inPalace,
@@ -24,6 +23,17 @@ import {
 } from '@/xiangqi/types'
 
 export const QUIET_LIMIT = 100
+
+type Offset = readonly [file: number, rank: number]
+
+const ORTHOGONAL: Offset[] = [[-1, 0], [1, 0], [0, -1], [0, 1]]
+const DIAGONAL: Offset[] = [[-1, -1], [1, -1], [-1, 1], [1, 1]]
+const ELEPHANT_OFFSETS: Offset[] = DIAGONAL.map(([file, rank]) => [file * 2, rank * 2])
+const HORSE_OFFSETS: Offset[] = DIAGONAL.flatMap(([file, rank]) => [[file, rank * 2], [file * 2, rank]])
+const RED_FORWARD: Offset[] = [[0, -1]]
+const BLACK_FORWARD: Offset[] = [[0, 1]]
+const RED_CROSSED: Offset[] = [[0, -1], [-1, 0], [1, 0]]
+const BLACK_CROSSED: Offset[] = [[0, 1], [-1, 0], [1, 0]]
 
 const KIND_CODE: Record<Kind, string> = {
   general: 'g',
@@ -73,18 +83,20 @@ export function createPosition(pieces: Placement[], turn: Side): XiangqiState {
 export function inCheck(board: Board, side: Side): boolean {
   const general = findGeneral(board, side)
   if (!general) return false
-  return squareAttacked(board, opponent(side), general) || generalsFace(board)
+  const other = opponent(side)
+  return squareAttacked(board, other, general) || facing(board, general, findGeneral(board, other))
 }
 
 export function generalsFace(board: Board): boolean {
-  const red = findGeneral(board, 'red')
-  const black = findGeneral(board, 'black')
-  if (!red || !black || red.file !== black.file) return false
-  const [start, end] = red.rank < black.rank ? [red.rank, black.rank] : [black.rank, red.rank]
-  for (let rank = start + 1; rank < end; rank += 1) {
-    if (board[rank][red.file]) return false
-  }
-  return true
+  return facing(board, findGeneral(board, 'red'), findGeneral(board, 'black'))
+}
+
+function facing(board: Board, left: Square | null, right: Square | null): boolean {
+  return !!left && !!right && left.file === right.file && screensBetween(board, left, right) === 0
+}
+
+export function givesCheck(state: XiangqiState, legalMove: Move): boolean {
+  return inCheck(moveOn(state.board, legalMove), opponent(state.turn))
 }
 
 export function moveReason(state: XiangqiState, move: Move): string | null {
@@ -105,11 +117,30 @@ export function moveReason(state: XiangqiState, move: Move): string | null {
 }
 
 export function legalMoves(state: XiangqiState): Move[] {
-  if (state.status !== 'playing') return []
-  return legalMovesOn(state.board, state.turn)
+  const moves = [...iterateLegalMoves(state)].filter((move): move is Move => move !== null)
+  return moves.sort((left, right) => left.from.rank - right.from.rank || left.from.file - right.from.file
+    || left.to.rank - right.to.rank || left.to.file - right.to.file)
 }
 
-export function applyMove(state: XiangqiState, move: Move): { ok: true, state: XiangqiState } | { ok: false, reason: string } {
+export function* iterateLegalMoves(state: XiangqiState, capturesOnly = false): Generator<Move | null> {
+  if (state.status === 'playing') yield* iterateLegalMovesOn(state.board, state.turn, capturesOnly)
+}
+
+function moveSquare(raw: unknown): Square | null {
+  if (!raw || typeof raw !== 'object' || !('file' in raw) || !('rank' in raw)) return null
+  const { file, rank } = raw
+  if (typeof file !== 'number' || typeof rank !== 'number' || !Number.isInteger(file) || !Number.isInteger(rank)) return null
+  return { file, rank }
+}
+
+export function applyMove(state: XiangqiState, candidate: unknown): { ok: true, state: XiangqiState } | { ok: false, reason: string } {
+  if (!candidate || typeof candidate !== 'object' || !('from' in candidate) || !('to' in candidate)) {
+    return { ok: false, reason: '这着棋无效。' }
+  }
+  const from = moveSquare(candidate.from)
+  const to = moveSquare(candidate.to)
+  if (!from || !to) return { ok: false, reason: '这着棋无效。' }
+  const move = { from, to }
   const reason = moveReason(state, move)
   if (reason) return { ok: false, reason }
   const captured = pieceAt(state.board, move.to)
@@ -192,7 +223,7 @@ export function judgeRepetition(history: HistoryMark[]): Side | 'draw' {
 
 function finish(state: XiangqiState): XiangqiState {
   if (state.status !== 'playing') return state
-  if (legalMovesOn(state.board, state.turn).length === 0) {
+  if (!hasMove(state.board, state.turn)) {
     return {
       ...state,
       status: 'won',
@@ -212,26 +243,65 @@ function finish(state: XiangqiState): XiangqiState {
   return state
 }
 
-function legalMovesOn(board: Board, side: Side): Move[] {
-  const moves: Move[] = []
+function hasMove(board: Board, side: Side): boolean {
+  for (const move of iterateLegalMovesOn(board, side)) {
+    if (move) return true
+  }
+  return false
+}
+
+function* iterateLegalMovesOn(board: Board, side: Side, capturesOnly = false): Generator<Move | null> {
   for (let rank = 0; rank < board.length; rank += 1) {
     for (let file = 0; file < board[rank].length; file += 1) {
       const piece = board[rank][file]
       if (!piece || piece.side !== side) continue
+      yield null
       const from = { file, rank }
-      for (let toRank = 0; toRank < board.length; toRank += 1) {
-        for (let toFile = 0; toFile < board[toRank].length; toFile += 1) {
-          const to = { file: toFile, rank: toRank }
-          const target = board[toRank][toFile]
-          if (target?.side === side) continue
-          if (geometryReason(board, piece, from, to) !== null) continue
-          if (kingUnsafe(board, side, { from, to })) continue
-          moves.push({ from, to })
-        }
+      for (const to of potentialTargets(board, piece, from)) {
+        const target = board[to.rank][to.file]
+        if ((capturesOnly && !target) || target?.side === side || geometryReason(board, piece, from, to)) continue
+        const move = { from, to }
+        if (!kingUnsafe(board, side, move)) yield move
       }
     }
   }
-  return moves
+}
+
+function* potentialTargets(board: Board, piece: Piece, from: Square): Generator<Square> {
+  if (piece.kind === 'chariot' || piece.kind === 'cannon') {
+    for (const [df, dr] of ORTHOGONAL) {
+      let screen = false
+      for (let file = from.file + df, rank = from.rank + dr; onBoard(file, rank); file += df, rank += dr) {
+        const occupied = Boolean(board[rank][file])
+        if (piece.kind === 'chariot') {
+          yield { file, rank }
+          if (occupied) break
+        } else if (screen && occupied) {
+          yield { file, rank }
+          break
+        } else if (!screen) {
+          if (occupied) screen = true
+          else yield { file, rank }
+        }
+      }
+    }
+    return
+  }
+  for (const [df, dr] of offsetsFor(piece, from.rank)) {
+    const file = from.file + df
+    const rank = from.rank + dr
+    if (onBoard(file, rank)) yield { file, rank }
+  }
+}
+
+function offsetsFor(piece: Piece, rank: number): Offset[] {
+  if (piece.kind === 'general') return ORTHOGONAL
+  if (piece.kind === 'advisor') return DIAGONAL
+  if (piece.kind === 'elephant') return ELEPHANT_OFFSETS
+  if (piece.kind === 'horse') return HORSE_OFFSETS
+  const crossed = crossedRiver(piece.side, rank)
+  if (piece.side === 'red') return crossed ? RED_CROSSED : RED_FORWARD
+  return crossed ? BLACK_CROSSED : BLACK_FORWARD
 }
 
 function kingUnsafe(board: Board, side: Side, move: Move): boolean {
@@ -239,7 +309,9 @@ function kingUnsafe(board: Board, side: Side, move: Move): boolean {
 }
 
 function moveOn(board: Board, move: Move): Board {
-  const next = cloneBoard(board)
+  const next = board.slice()
+  next[move.from.rank] = board[move.from.rank].slice()
+  if (move.to.rank !== move.from.rank) next[move.to.rank] = board[move.to.rank].slice()
   next[move.to.rank][move.to.file] = next[move.from.rank][move.from.file]
   next[move.from.rank][move.from.file] = null
   return next
@@ -291,16 +363,14 @@ function horseReason(board: Board, from: Square, to: Square): string | null {
 }
 
 function chariotReason(board: Board, from: Square, to: Square): string | null {
-  const between = squaresBetween(from, to)
-  if (!between) return '车不能走到这里。'
-  if (between.some((square) => pieceAt(board, square))) return '车的路线被挡住了。'
-  return null
+  const screens = screensBetween(board, from, to)
+  if (screens < 0) return '车不能走到这里。'
+  return screens > 0 ? '车的路线被挡住了。' : null
 }
 
 function cannonReason(board: Board, from: Square, to: Square): string | null {
-  const between = squaresBetween(from, to)
-  if (!between) return '炮不能走到这里。'
-  const screens = between.filter((square) => pieceAt(board, square)).length
+  const screens = screensBetween(board, from, to)
+  if (screens < 0) return '炮不能走到这里。'
   if (!pieceAt(board, to)) return screens === 0 ? null : '炮要走到空处，中间不能有子。'
   if (screens === 1) return null
   return screens === 0 ? '炮吃子要隔一个棋子。' : '炮中间隔了不止一个棋子。'
@@ -320,19 +390,19 @@ function soldierReason(side: Side, from: Square, to: Square): string | null {
   return `${name}不能走到这里。`
 }
 
-function squaresBetween(from: Square, to: Square): Square[] | null {
-  if (from.file !== to.file && from.rank !== to.rank) return null
+function screensBetween(board: Board, from: Square, to: Square): number {
+  if (from.file !== to.file && from.rank !== to.rank) return -1
   const fileStep = Math.sign(to.file - from.file)
   const rankStep = Math.sign(to.rank - from.rank)
-  const squares: Square[] = []
+  let screens = 0
   let file = from.file + fileStep
   let rank = from.rank + rankStep
   while (file !== to.file || rank !== to.rank) {
-    squares.push({ file, rank })
+    if (board[rank][file]) screens += 1
     file += fileStep
     rank += rankStep
   }
-  return squares
+  return screens
 }
 
 function squareAttacked(board: Board, side: Side, target: Square): boolean {
@@ -343,8 +413,7 @@ function squareAttacked(board: Board, side: Side, target: Square): boolean {
       const from = { file, rank }
       if (sameSquare(from, target)) continue
       if (piece.kind === 'cannon') {
-        const between = squaresBetween(from, target)
-        if (between && between.filter((square) => pieceAt(board, square)).length === 1) return true
+        if (screensBetween(board, from, target) === 1) return true
         continue
       }
       if (geometryReason(board, piece, from, target) === null) return true

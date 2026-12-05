@@ -57,6 +57,37 @@
   pointer-events: none;
 }
 
+.checkers-board__hint-route,
+.checkers-board__hint-stone,
+.checkers-board__hint-landing {
+  fill: none;
+  stroke: #a0ffe3;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px #0b463a);
+}
+
+.checkers-board__hint-route,
+.checkers-board__hint-stone,
+.checkers-board__hint-step {
+  pointer-events: none;
+}
+
+.checkers-board__hint-route {
+  stroke-width: 4;
+  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+}
+
+.checkers-board__hint-index {
+  fill: #a0ffe3;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  stroke: #0b463a;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
 @keyframes checkers-dash {
   to { stroke-dashoffset: -30; }
 }

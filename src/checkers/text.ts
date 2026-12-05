@@ -1,4 +1,5 @@
 import { directionName, hole, REGION_NAME } from '@/checkers/board'
+import { CHECKERS_AI_LEVEL_LABELS, type CheckersMatchConfig } from '@/checkers/match'
 import { emptyTargetHoles, moveEnd, PIECE_COUNT, playCount, STALL_LIMIT, targetCount } from '@/checkers/rules'
 import type { CheckersState, Move, Side } from '@/checkers/types'
 
@@ -20,26 +21,41 @@ export function sideLabel(side: Side): string {
   return `${sideName(side)}（${sidePlace(side)}${sideShape(side)}）`
 }
 
+export function matchLabel(config: CheckersMatchConfig): string {
+  return config.mode === 'ai' ? `人机对战 · ${CHECKERS_AI_LEVEL_LABELS[config.level]}` : '双人对战'
+}
+
+export function matchSideName(side: Side, config?: CheckersMatchConfig): string {
+  if (config?.mode !== 'ai') return sideName(side)
+  return `${side === config.human ? '你' : '电脑'}（${sideName(side)}）`
+}
+
 export function holeLabel(id: string, owner: Side | null): string {
   const place = REGION_NAME[hole(id).region]
   if (!owner) return `空孔，${place}`
   return `${sideName(owner)}${sideShape(owner)}，${place}`
 }
 
-export function describeMove(side: Side, move: Move): string {
+export function describeMove(side: Side, move: Move, config?: CheckersMatchConfig): string {
   const from = REGION_NAME[hole(move.from).region]
   const end = moveEnd(move)
   const to = REGION_NAME[hole(end).region]
   const direction = directionName(move.from, move.kind === 'step' ? move.to : move.path[0]) ?? ''
-  if (move.kind === 'step') return `${sideName(side)}${direction}走一步，从${from}到${to}`
-  return `${sideName(side)}${direction}起跳，连跳 ${move.path.length} 下，从${from}落到${to}`
+  const player = matchSideName(side, config)
+  if (move.kind === 'step') return `${player}${direction}走一步，从${from}到${to}`
+  return `${player}${direction}起跳，连跳 ${move.path.length} 下，从${from}落到${to}`
 }
 
-export function passText(side: Side): string {
-  return `${sideName(side)}没有可以走的棋，这一手停过。`
+export function passText(side: Side, config?: CheckersMatchConfig): string {
+  return `${matchSideName(side, config)}没有可以走的棋，这一手停过。`
 }
 
-export function turnText(state: CheckersState): string {
+export function turnText(state: CheckersState, config?: CheckersMatchConfig): string {
+  if (config?.mode === 'ai') {
+    if (state.status === 'won') return state.winner === config.human ? '你赢了' : '电脑赢了'
+    if (state.status === 'draw') return '和棋'
+    return `轮到${matchSideName(state.turn, config)}走`
+  }
   if (state.status === 'won' && state.winner) return `${sideLabel(state.winner)}获胜`
   if (state.status === 'draw') return '这局和棋'
   return `轮到${sideLabel(state.turn)}`
@@ -55,11 +71,12 @@ export function resultText(state: CheckersState): string | null {
   return null
 }
 
-export function campLine(state: CheckersState, side: Side): string {
+export function campLine(state: CheckersState, side: Side, config?: CheckersMatchConfig): string {
   const entered = targetCount(state.occupants, side)
   const empty = emptyTargetHoles(state.occupants, side)
   const goal = side === 'coral' ? '上方营地' : '下方营地'
-  const progress = `${sideLabel(side)}已进入${goal} ${entered}/${PIECE_COUNT}`
+  const player = config?.mode === 'ai' ? matchSideName(side, config) : sideLabel(side)
+  const progress = `${player}已进入${goal} ${entered}/${PIECE_COUNT}`
   return empty > 0 ? `${progress}，还空 ${empty} 孔` : progress
 }
 

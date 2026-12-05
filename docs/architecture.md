@@ -4,7 +4,7 @@
 
 网页端 3D 五子棋。画面用 React Three Fiber，客户端状态用 zustand。第一版包含本地双人对战与人机对战，AI 在浏览器的 Web Worker 中本地计算，无账号、无服务端。阶段 11 增加学棋：文字说明、分课练习和内置棋谱，会话与对局状态分开。
 
-不做：联网对战、账号、禁手、服务端或 WASM 的 AI 引擎、对局中的 AI 推荐落点。
+不做：联网对战、账号、禁手、服务端或 WASM 的 AI 引擎。
 
 ## 2. 技术栈
 
@@ -40,7 +40,7 @@ src/
 ├── routers/index.tsx         路由表：/ 棋种首页、/gomoku、/play、/learn、/checkers、/xiangqi
 ├── pages/
 │   ├── Home/index.tsx        首页：演示棋局、开始 / 继续对局；阶段 11 增加学棋入口
-│   ├── Play/index.tsx        对局页：GameCanvas + Hud + 各调度组件；WebGL 降级
+│   ├── Play/index.tsx        对局页：BoardSurface + MatchLayout + 各调度组件
 │   ├── Learn/index.tsx       阶段 11：学棋首页
 │   ├── LearnGuide/index.tsx  阶段 11：文字说明
 │   ├── LearnLesson/index.tsx 阶段 11：一课
@@ -88,7 +88,7 @@ src/
 │   ├── Stone/  Stones/       单颗棋子 / 全部棋子与退场副本
 │   ├── BoardInput/           交互平面、吸附、点击与触屏确认
 │   ├── HoverStone/  LastMoveMarker/  Ripple/  WinEffect/
-│   ├── Hud/  PlayerCard/  Toolbar/  matchText.ts
+│   ├── MatchLayout/  MatchSetup/  MatchSettlement/  matchText.ts
 │   ├── Dialogs/              按 activeDialog 渲染弹窗
 │   ├── ResultDialog/  ConfirmDialog/  SettingsPanel/  RulesDialog/
 │   ├── NewGameDialog/        阶段 9：新对局面板
@@ -193,7 +193,7 @@ flowchart LR
   Session["session.ts"] -->|悔棋 / 重开 / 开新对局| Game
   Session --> Ui
   Game --> Stones
-  Game --> Hud
+  Game --> MatchLayout
   Game --> WinEffect
   Game -->|轮到 AI| AiDirector
   AiDirector -->|请求 / 取消| Client["aiClient"]
@@ -220,7 +220,7 @@ Play 页面
 │   ├── HoverStone、LastMoveMarker、Ripple
 │   ├── WinEffect        光带、粒子
 │   └── BoardInput       不可见交互平面
-├── Hud（DOM 叠加）       对阵栏、工具栏、弹窗
+├── MatchLayout（DOM）    对局状态、工具栏、走子操作与三层提示
 ├── AudioDirector        音效调度
 └── AiDirector           阶段 9：人机回合调度
 ```
@@ -269,16 +269,21 @@ Play 页面
 ### 11.2 Worker 协议
 
 ```ts
-type AiRequest = { id: number; state: GameState; level: AiLevel; seed: number }
+type HintPosition = { matchId: number; version: number }
+type AiRequest = { id: number; state: GameState } & (
+  | { purpose: 'move'; level: AiLevel; seed: number }
+  | ({ purpose: 'hint' } & HintPosition)
+)
 type AiResponse =
-  | { id: number; ok: true; point: Point; stats: { ms: number; depth: number; nodes: number } }
+  | { id: number; ok: true; purpose: 'move'; point: Point; stats: ChooseMoveStats }
+  | ({ id: number; ok: true; purpose: 'hint'; hint: GomokuHint | null } & HintPosition)
   | { id: number; ok: false; error: string }
 ```
 
 - `aiClient` 在第一次人机请求时才创建 Worker，双人模式不会加载
 - 同一时刻最多一个进行中的请求；新请求或取消时，如果 Worker 正在计算，直接 `terminate()` 并在下次请求时重建
-- 返回的 `id` 与当前请求不一致即丢弃
-- Worker 报错或 3 秒内无结果：主线程调用中等难度函数立即给出落点，并 `console.error` 记录
+- 返回结果按 `id` 和用途匹配请求。提示还核对对局、局面版本和玩家回合，电脑落子优先占用 Worker
+- Worker 报错或 3 秒内无结果时，电脑落子沿用中等难度兜底，提示显示重试入口
 
 ### 11.3 回合调度（`AiDirector`）
 
@@ -344,3 +349,17 @@ type AiResponse =
 - **记录**。可以复用棋谱播放器的步进、跳转和讲解。五子棋记录落点和棋色，跳棋保存起点及一手内每个跳跃落点，象棋保存起止点并可还原吃子和生成中文记谱。先保存各自的合法数据，再适配共享界面。
 - **表现**。棋局、练习和回放事件可驱动角色与光效。效果可以取消、静音和简化，也可在 2D 以静态线、轮廓和文字表达。用户操作和状态推进始终可以独立执行。
 - **加载与入口**。新增棋种后按需加载其页面、资源和 Worker。首页列出五子棋、跳棋和象棋，三种都可以进入对局或学棋。五子棋首页在 `/gomoku`，对局和学棋路径保持可达。
+
+## 17. 阶段 16 跳棋与象棋人机对战设计
+
+跳棋与象棋分别在各自的规则模块之上实现搜索和 Worker。两种棋共用 `src/utils/boardAiClient.ts` 的请求编号、取消、超时和分批兜底。对局页启停电脑回合，store 对照最新局面验证并提交。存档保存模式与已提交着法，复盘与续局均由规则重放，历史中的重复、限着和停手参与搜索判定。实现细节见[共用设计](modules/board-ai.md)、[跳棋人机设计](modules/checkers-ai.md)和[象棋人机设计](modules/xiangqi-ai.md)。
+
+## 18. 阶段 17 人机对局提示
+
+提示与电脑走棋复用各棋种的规则和 Worker 基础设施。提示发送含当前玩家的完整局面快照、用途、局面版本与请求编号，返回推荐和可核对的棋形信息。五子棋另传对局标识，跳棋和象棋的局面版本在新局、重开及每次已提交的着法变更时递增。跳棋和象棋共用 `src/utils/useBoardHint.ts` 的逐层显示与请求取消逻辑，各自让电脑走棋请求优先占用 Worker。连点时复用该局面已请求或已完成的结果。结果在当前玩家回合且请求仍有效时更新显示状态，实际走棋仍由玩家通过现有入口确认。提示层级与标记只存在当前对局页面内存。失败与清除时机见[需求第 11 节](requirements.md#11-人机对局提示)。
+
+三种棋共用 `MatchSetup` 渲染模式、难度和执子选择，各棋适配层把选项交给自己的 store。`MatchLayout` 接收各棋的棋盘、状态和走子操作，集中渲染提示的三层按钮、临时禁用、等待、计算和失败文案。提示理由与标记由各棋提供。
+
+## 19. 阶段 18 背景音乐
+
+`BackgroundMusic` 在路由内容之外挂载，复用同一个 `HTMLAudioElement`，切换路由时继续播放。`src/content/music.ts` 把曲目标识、名称和作者映射到本地 MP3 地址。播放器使用独立的 `board-games:music` 存储键，只记录选曲和播放偏好。对局音效仍使用各棋种原有的设置与 Web Audio。

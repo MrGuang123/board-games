@@ -8,8 +8,10 @@ import {
   createPosition,
   generalsFace,
   inCheck,
+  iterateLegalMoves,
   judgeRepetition,
   legalMoves,
+  moveReason,
   QUIET_LIMIT,
   replayFrom,
   undoLast,
@@ -37,6 +39,36 @@ function reason(state: XiangqiState, from: Square, to: Square): string | null {
 }
 
 describe('象棋家庭规则', () => {
+  it('候选生成与逐点校验一致，回合推进会清理未知输入附带的字段', () => {
+    let state = createGame()
+    for (let ply = 0; ply < 12; ply += 1) {
+      const candidates = legalMoves(state)
+      const bruteForce: Move[] = []
+      for (let rank = 0; rank < 10; rank += 1) {
+        for (let file = 0; file < 9; file += 1) {
+          if (state.board[rank][file]?.side !== state.turn) continue
+          for (let toRank = 0; toRank < 10; toRank += 1) {
+            for (let toFile = 0; toFile < 9; toFile += 1) {
+              const candidate = { from: { file, rank }, to: { file: toFile, rank: toRank } }
+              if (moveReason(state, candidate) === null) bruteForce.push(candidate)
+            }
+          }
+        }
+      }
+      expect(candidates).toEqual(bruteForce)
+      const captures = [...iterateLegalMoves(state, true)].filter(Boolean)
+      expect(captures).toHaveLength(candidates.filter(({ to }) => state.board[to.rank][to.file]).length)
+      const selected = candidates[(ply * 41) % candidates.length]
+      const applied = applyMove(state, { ...selected, to: { ...selected.to, extra: 'ignored' }, bogus: 'ignored' })
+      if (!applied.ok) throw new Error(applied.reason)
+      expect(applied.state.moves.at(-1)?.to).toEqual(selected.to)
+      expect(applied.state.moves.at(-1)).not.toHaveProperty('bogus')
+      state = applied.state
+    }
+    expect(applyMove(state, { to: null }).ok).toBe(false)
+    expect(applyMove(state, { from: { file: 1.5, rank: 4 }, to: { file: 2, rank: 4 } }).ok).toBe(false)
+  })
+
   it('开局双方各 16 子，红方先走，将帅不照面', () => {
     const state = createGame()
     expect(initialPlacements()).toHaveLength(32)

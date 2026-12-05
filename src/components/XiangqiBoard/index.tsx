@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { BOARD_HEIGHT, BOARD_WIDTH, moveFocus, pieceAt, pointOf, sameSquare } from '@/xiangqi/board'
-import type { Board, Piece, Square } from '@/xiangqi/types'
+import type { Board, Move, Piece, Square } from '@/xiangqi/types'
 import { createBoardGesture } from '@/utils/boardGesture'
 import './board.css'
 
@@ -10,6 +10,8 @@ type Props = {
   board: Board
   flipped: boolean
   marks: Array<{ square: Square, mark: XiangqiMark }>
+  hintSquares?: readonly Square[]
+  hintMove?: Move | null
   focus: Square
   ghost?: { square: Square, piece: Piece } | null
   labelFor: (square: Square) => string
@@ -27,7 +29,9 @@ function asset(path: string) {
 
 const SQUARES: Square[] = Array.from({ length: 90 }, (_, index) => ({ file: index % 9, rank: Math.floor(index / 9) }))
 
-export function XiangqiBoard({ board, flipped, marks, focus, ghost = null, labelFor, onFocus, onActivate, onCancel, onUndo, operable = true }: Props) {
+export function XiangqiBoard({
+  board, flipped, marks, hintSquares, hintMove, focus, ghost = null, labelFor, onFocus, onActivate, onCancel, onUndo, operable = true,
+}: Props) {
   const [gesture] = useState(createBoardGesture)
   const [keyboardFocused, setKeyboardFocused] = useState(false)
   const downSquare = useRef<Square | null>(null)
@@ -58,6 +62,7 @@ export function XiangqiBoard({ board, flipped, marks, focus, ghost = null, label
   }
 
   const ghostPoint = ghost ? pointOf(ghost.square, flipped) : null
+  const hintTarget = hintMove ? pointOf(hintMove.to, flipped) : null
 
   return (
     <div
@@ -89,6 +94,9 @@ export function XiangqiBoard({ board, flipped, marks, focus, ghost = null, label
           const point = pointOf(square, flipped)
           const piece = pieceAt(board, square)
           const itemMarks = visibleMarks.filter((mark) => sameSquare(mark.square, square))
+          const hinted = piece && (
+            hintSquares?.some((related) => sameSquare(related, square)) || (hintMove && sameSquare(hintMove.from, square))
+          )
           return (
             <g
               key={`${square.file}-${square.rank}`}
@@ -106,6 +114,9 @@ export function XiangqiBoard({ board, flipped, marks, focus, ghost = null, label
               {itemMarks.map((mark) => (
                 <image key={mark.mark} href={asset(`markers/${mark.mark}.svg`)} x="-28" y="-28" width="56" height="56" />
               ))}
+              {hinted ? (
+                <circle r="21.5" className="xiangqi-board__hint-stone" data-hint-square={`${square.file}-${square.rank}`} aria-hidden="true" />
+              ) : null}
               <circle r="24" className="xiangqi-hit" />
             </g>
           )
@@ -118,6 +129,15 @@ export function XiangqiBoard({ board, flipped, marks, focus, ghost = null, label
             width="52"
             height="52"
             className="xiangqi-ghost"
+          />
+        ) : null}
+        {hintMove && hintTarget ? (
+          <path
+            d="M0 -27 27 0 0 27 -27 0Z"
+            transform={`translate(${hintTarget.x} ${hintTarget.y})`}
+            className="xiangqi-board__hint-destination"
+            data-hint-square={`${hintMove.to.file}-${hintMove.to.rank}`}
+            aria-hidden="true"
           />
         ) : null}
       </svg>

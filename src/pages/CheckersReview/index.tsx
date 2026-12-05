@@ -4,9 +4,9 @@ import { Button } from '@/components/Button'
 import { buttonClass } from '@/components/Button/styles'
 import { CheckersBoard } from '@/components/CheckersBoard'
 import { Panel } from '@/components/Panel'
-import { createGame, playCount, replayFrom } from '@/checkers/rules'
+import { createGame, opponent, playCount, replayFrom } from '@/checkers/rules'
 import { viewMatch } from '@/checkers/study'
-import { describeMove, holeLabel, resultText, sideLabel } from '@/checkers/text'
+import { describeMove, holeLabel, matchLabel, matchSideName, passText, resultText, sideLabel, turnText } from '@/checkers/text'
 import type { PlayEvent } from '@/checkers/types'
 import { useCheckers } from '@/stores/checkers'
 import { useCheckersReducedMotion } from '@/stores/checkersSettings'
@@ -72,9 +72,19 @@ export function CheckersReview() {
         <Link to="/checkers" className={buttonClass()}>返回跳棋</Link>
         <Panel className="space-y-2 p-3 text-sm leading-6">
           <h1 className="font-serif text-2xl text-title">回看本局</h1>
+          <p>{matchLabel(finished.config)}</p>
+          {finished.config.mode === 'ai' ? (
+            <p>{matchSideName(finished.config.human, finished.config)} 对 {matchSideName(opponent(finished.config.human), finished.config)}</p>
+          ) : null}
           <p>先手 {sideLabel(finished.first)}，第 {index} / {total} 手</p>
-          <p>{current ? describeMove(current.side, current.move) : '这是开局。'}</p>
-          {index === total && full ? <p>{resultText(full)}</p> : null}
+          <p>{current ? describeMove(current.side, current.move, finished.config) : '这是开局。'}</p>
+          {hop === null && state.passed ? <p>{passText(state.passed, finished.config)}</p> : null}
+          {index === total && full ? (
+            <>
+              {finished.config.mode === 'ai' ? <p>{turnText(full, finished.config)}</p> : null}
+              <p>{resultText(full)}</p>
+            </>
+          ) : null}
         </Panel>
         <div className="desk-actions">
           <Button disabled={index === 0} onClick={() => { setIndex(0); setHop(null) }}>开局</Button>
@@ -94,7 +104,7 @@ export function CheckersReview() {
                 aria-current={index === ply + 1 ? 'step' : undefined}
                 onClick={() => { setIndex(ply + 1); setHop(null) }}
               >
-                {ply + 1}. {describeMove(play.side, play.move)}
+                {ply + 1}. {describeMove(play.side, play.move, finished.config)}
               </Button>
             </li>
           ))}

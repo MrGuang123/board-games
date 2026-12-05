@@ -1,3 +1,4 @@
+import type { GomokuHint } from '@/ai/hint'
 import type { AiLevel, GameState, Point } from '@/game/types'
 
 export type { AiLevel } from '@/game/types'
@@ -21,15 +22,16 @@ export type ChooseMoveResult = {
   stats: ChooseMoveStats
 }
 
-export type AiRequest = {
-  id: number
-  state: GameState
-  level: AiLevel
-  seed: number
-}
+export type HintPosition = { matchId: number; version: number }
+
+export type AiRequest = { id: number; state: GameState } & (
+  | { purpose: 'move'; level: AiLevel; seed: number }
+  | ({ purpose: 'hint' } & HintPosition)
+)
 
 export type AiStats = ChooseMoveStats
 
 export type AiResponse =
-  | { id: number; ok: true; point: Point; stats: AiStats }
+  | { id: number; ok: true; purpose: 'move'; point: Point; stats: AiStats }
+  | ({ id: number; ok: true; purpose: 'hint'; hint: GomokuHint | null } & HintPosition)
   | { id: number; ok: false; error: string }

@@ -3,13 +3,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { ACESFilmicToneMapping, SRGBColorSpace, type Group, type Mesh, type Material } from 'three'
 import { ANIM } from '@/content/animation'
-import { BOARD_THICKNESS, CAMERA_FOV, COLOR } from '@/content/board'
+import { BOARD_THICKNESS, CAMERA_FOV, COLOR, STONE_HEIGHT } from '@/content/board'
 import { DEMO_MOVES } from '@/content/demo'
 import type { Cell, Move, Player, Point, WinLine } from '@/game/types'
 import { useSettings } from '@/stores/settings'
 import { cameraPosition, defaultCameraDistance } from '@/utils/camera'
+import { pointToWorld } from '@/utils/coords'
 import { clamp01, easeOutCubic } from '@/utils/easing'
 import { useReducedMotion } from '@/utils/motion'
+import { ignoreRaycast } from '@/utils/raycast'
 import { Board } from '@/components/Board'
 import { BoardInput } from '@/components/BoardInput'
 import { CameraRig } from '@/components/CameraRig'
@@ -32,6 +34,8 @@ type GameCanvasProps = {
   moves?: Move[]
   winLines?: WinLine[]
   hintPoints?: Point[]
+  hintStones?: readonly Point[]
+  recommendedPoint?: Point | null
   stonesKey?: string
   input?: SceneInput
   showLastMove?: boolean
@@ -59,6 +63,8 @@ export function GameCanvas({
   moves,
   winLines,
   hintPoints,
+  hintStones,
+  recommendedPoint,
   stonesKey,
   input,
   showLastMove = true,
@@ -130,6 +136,8 @@ export function GameCanvas({
             <LastMoveMarker />
             <Ripples />
             <WinEffect />
+            {hintStones?.map((point) => <MatchHintMark key={`${point.x},${point.y}`} point={point} />)}
+            {recommendedPoint ? <MatchHintMark point={recommendedPoint} recommendation /> : null}
           </>
         ) : null}
         {learn ? (
@@ -151,6 +159,24 @@ export function GameCanvas({
         <BoardInput enabled={input.enabled} board={input.board} onPoint={onPoint} onHover={onHover} />
       ) : null}
     </Canvas>
+  )
+}
+
+function MatchHintMark({ point, recommendation = false }: { point: Point; recommendation?: boolean }) {
+  const { x, z } = pointToWorld(point)
+  const radius = recommendation ? 0.45 : 0.39
+  const sides = recommendation ? 4 : 24
+  return (
+    <group position={[x, recommendation ? 0.05 : STONE_HEIGHT + 0.025, z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh renderOrder={2} raycast={ignoreRaycast}>
+        <ringGeometry args={[radius - 0.075, radius + 0.04, sides]} />
+        <meshBasicMaterial color="#08362e" depthTest={false} depthWrite={false} transparent toneMapped={false} />
+      </mesh>
+      <mesh renderOrder={3} raycast={ignoreRaycast}>
+        <ringGeometry args={[radius - 0.035, radius, sides]} />
+        <meshBasicMaterial color="#82ffe0" depthTest={false} depthWrite={false} transparent toneMapped={false} />
+      </mesh>
+    </group>
   )
 }
 

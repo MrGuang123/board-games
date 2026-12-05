@@ -1,4 +1,4 @@
-import { hole, holesIn, isAdjacent, isHole, neighbor, DIRS } from '@/checkers/board'
+import { hole, holesIn, isHole, neighbor, DIRS, HOLES } from '@/checkers/board'
 import {
   CHECKERS_RULES_VERSION,
   type CheckersEvent,
@@ -76,6 +76,15 @@ export function createPosition(
 }
 
 const legalCache = new WeakMap<CheckersState, Partial<Record<Side, Move[]>>>()
+const stepsByOrigin = new Map(HOLES.map(({ id }) => [id, DIRS.flatMap((dir) => {
+  const to = neighbor(id, dir)
+  return to ? [to.id] : []
+})]))
+const jumpsByOrigin = new Map(HOLES.map(({ id }) => [id, DIRS.flatMap((dir) => {
+  const over = neighbor(id, dir)
+  const to = over && neighbor(over.id, dir)
+  return over && to ? [{ over: over.id, to: to.id }] : []
+})]))
 
 export function legalMoves(state: CheckersState, side: Side = state.turn): Move[] {
   if (state.status !== 'playing') return []
@@ -92,9 +101,25 @@ export function legalMoves(state: CheckersState, side: Side = state.turn): Move[
   return moves
 }
 
-export function applyMove(state: CheckersState, move: Move): { ok: true, state: CheckersState } | { ok: false, reason: 'ended' | 'illegal' } {
+export function* iterateDistinctMoves(state: CheckersState, side: Side = state.turn): Generator<Move | null> {
+  if (state.status !== 'playing') return
+  for (const [from, owner] of Object.entries(state.occupants)) {
+    if (owner !== side) continue
+    yield null
+    for (const to of stepTargets(state.occupants, side, from)) yield { kind: 'step', from, to }
+  }
+  for (const [from, owner] of Object.entries(state.occupants)) {
+    if (owner !== side) continue
+    for (const path of distinctJumpPaths(state.occupants, side, from)) {
+      yield path ? { kind: 'jump', from, path } : null
+    }
+  }
+}
+
+export function applyMove(state: CheckersState, candidate: unknown): { ok: true, state: CheckersState } | { ok: false, reason: 'ended' | 'illegal' } {
   if (state.status !== 'playing') return { ok: false, reason: 'ended' }
-  if (!isLegal(state, move)) return { ok: false, reason: 'illegal' }
+  const move = verifiedMove(state, candidate)
+  if (!move) return { ok: false, reason: 'illegal' }
   return { ok: true, state: resolvePasses(commitPlay(state, move)) }
 }
 
@@ -103,9 +128,10 @@ export function replayFrom(start: CheckersState, events: CheckersEvent[]): Check
   for (const event of events) {
     if (state.status !== 'playing' || event.side !== state.turn) return null
     if (event.type === 'play') {
-      if (!isLegal(state, event.move)) return null
-      state = commitPlay(state, event.move)
-    } else if (legalMoves(state).length !== 0) {
+      const move = verifiedMove(state, event.move)
+      if (!move) return null
+      state = commitPlay(state, move)
+    } else if (hasLegalMove(state)) {
       return null
     } else {
       state = commitPass(state)
@@ -144,52 +170,86 @@ function blank(occupants: Occupants, turn: Side, first: Side): CheckersState {
   }
 }
 
-function canFinish(side: Side, id: string, locked: boolean): boolean {
+function canFinish(side: Side, id: string): boolean {
   const region = hole(id).region
-  if (locked) return region === targetRegion(side)
   return region === 'center' || region === homeRegion(side) || region === targetRegion(side)
 }
 
-function stepTargets(occupants: Occupants, side: Side, origin: string): string[] {
-  const locked = hole(origin).region === targetRegion(side)
-  const targets: string[] = []
-  for (const dir of DIRS) {
-    const next = neighbor(origin, dir)
-    if (!next || occupants[next.id]) continue
-    if (canFinish(side, next.id, locked)) targets.push(next.id)
-  }
-  return targets
+function staysInCamp(side: Side, from: string, to: string): boolean {
+  const goal = targetRegion(side)
+  return hole(from).region !== goal || hole(to).region === goal
 }
 
-function jumpPaths(occupants: Occupants, side: Side, origin: string): string[][] {
-  const board = { ...occupants }
-  delete board[origin]
-  const found: string[][] = []
-  const visit = (current: string, visited: Set<string>, path: string[], locked: boolean) => {
-    for (const dir of DIRS) {
-      const mid = neighbor(current, dir)
-      const land = mid ? neighbor(mid.id, dir) : null
-      if (!mid || !land || !board[mid.id] || board[land.id] || visited.has(land.id)) continue
-      if (locked && hole(land.id).region !== targetRegion(side)) continue
-      const nextLocked = locked || hole(land.id).region === targetRegion(side)
-      const nextPath = [...path, land.id]
-      if (canFinish(side, land.id, nextLocked)) found.push(nextPath)
-      const nextVisited = new Set(visited)
-      nextVisited.add(land.id)
-      visit(land.id, nextVisited, nextPath, nextLocked)
+function* stepTargets(occupants: Occupants, side: Side, origin: string): Generator<string> {
+  for (const to of stepsByOrigin.get(origin) ?? []) {
+    if (!occupants[to] && staysInCamp(side, origin, to) && canFinish(side, to)) yield to
+  }
+}
+
+function* jumpTargets(occupants: Occupants, side: Side, origin: string, from: string): Generator<string> {
+  for (const { over, to } of jumpsByOrigin.get(from) ?? []) {
+    if (over !== origin && occupants[over] && !occupants[to] && staysInCamp(side, from, to)) yield to
+  }
+}
+
+function* jumpPaths(occupants: Occupants, side: Side, origin: string): Generator<string[]> {
+  const visited = new Set([origin])
+  function* visit(current: string, path: string[]): Generator<string[]> {
+    for (const to of jumpTargets(occupants, side, origin, current)) {
+      if (visited.has(to)) continue
+      const nextPath = [...path, to]
+      if (canFinish(side, to)) yield nextPath
+      visited.add(to)
+      yield* visit(to, nextPath)
+      visited.delete(to)
     }
   }
-  visit(origin, new Set([origin]), [], hole(origin).region === targetRegion(side))
-  return found
+  yield* visit(origin, [])
 }
 
-function isLegal(state: CheckersState, move: Move): boolean {
-  if (!isHole(move.from) || state.occupants[move.from] !== state.turn) return false
-  if (move.kind === 'step') return isHole(move.to) && isAdjacent(move.from, move.to)
-    && stepTargets(state.occupants, state.turn, move.from).includes(move.to)
-  if (move.path.length === 0 || move.path.some((id) => !isHole(id))) return false
-  return jumpPaths(state.occupants, state.turn, move.from).some((path) =>
-    path.length === move.path.length && path.every((id, index) => id === move.path[index]))
+function* distinctJumpPaths(occupants: Occupants, side: Side, origin: string): Generator<string[] | null> {
+  // The origin stays empty and the camp lock depends only on the current hole.
+  // Visiting each reachable hole once gives the shortest path to each destination.
+  const queued = [{ at: origin, path: [] as string[] }]
+  const visited = new Set([origin])
+  for (const { at, path } of queued) {
+    yield null
+    for (const to of jumpTargets(occupants, side, origin, at)) {
+      if (visited.has(to)) continue
+      visited.add(to)
+      const nextPath = [...path, to]
+      if (canFinish(side, to)) yield nextPath
+      queued.push({ at: to, path: nextPath })
+    }
+  }
+}
+
+export function hasLegalMove(state: CheckersState): boolean {
+  for (const move of iterateDistinctMoves(state)) {
+    if (move) return true
+  }
+  return false
+}
+
+function verifiedMove(state: CheckersState, candidate: unknown): Move | null {
+  if (!candidate || typeof candidate !== 'object') return null
+  const { kind, from, to, path } = candidate as Record<string, unknown>
+  if (typeof from !== 'string' || !isHole(from) || state.occupants[from] !== state.turn) return null
+  if (kind === 'step' && typeof to === 'string') {
+    return Array.from(stepTargets(state.occupants, state.turn, from)).includes(to) ? { kind, from, to } : null
+  }
+  if (kind !== 'jump' || !Array.isArray(path) || path.length === 0 || path.length >= HOLES.length) return null
+  const visited = new Set([from])
+  const landingHoles: string[] = []
+  let current = from
+  for (const target of path) {
+    if (typeof target !== 'string' || visited.has(target)) return null
+    if (!Array.from(jumpTargets(state.occupants, state.turn, from, current)).includes(target)) return null
+    visited.add(target)
+    landingHoles.push(target)
+    current = target
+  }
+  return canFinish(state.turn, current) ? { kind, from, path: landingHoles } : null
 }
 
 function commitPlay(state: CheckersState, move: Move): CheckersState {
@@ -247,7 +307,7 @@ function withEvent(state: CheckersState, occupants: Occupants, event: CheckersEv
 
 function resolvePasses(state: CheckersState): CheckersState {
   let next = state
-  for (let guard = 0; guard < 2 && next.status === 'playing' && legalMoves(next).length === 0; guard += 1) {
+  for (let guard = 0; guard < 2 && next.status === 'playing' && !hasLegalMove(next); guard += 1) {
     next = commitPass(next)
   }
   return next

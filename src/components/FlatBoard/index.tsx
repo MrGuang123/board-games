@@ -34,6 +34,8 @@ type FlatBoardProps = {
   moves: Move[]
   winLines?: WinLine[]
   hintPoints?: Point[]
+  hintStones?: readonly Point[]
+  recommendedPoint?: Point | null
   keyboardPoint?: Point | null
   previewPoint?: Point | null
   previewPlayer?: Player
@@ -48,6 +50,8 @@ export function FlatBoard({
   moves,
   winLines = [],
   hintPoints = [],
+  hintStones,
+  recommendedPoint,
   keyboardPoint,
   previewPoint,
   previewPlayer,
@@ -159,6 +163,16 @@ export function FlatBoard({
           cx={xOf(previewPoint)} cy={yOf(previewPoint)} r="12"
           fill={`url(#${id}-${previewPlayer})`} fillOpacity=".55"
           stroke={pending ? '#fbefba' : 'none'} strokeWidth="2.5"
+        />
+      ) : null}
+      {hintStones?.map((point) => (
+        <circle key={`related-${point.x},${point.y}`} className="flat-board__match-hint" cx={xOf(point)} cy={yOf(point)} r="10" />
+      ))}
+      {recommendedPoint ? (
+        <path
+          className="flat-board__match-recommendation"
+          transform={`translate(${xOf(recommendedPoint)} ${yOf(recommendedPoint)})`}
+          d="M0 -13 13 0 0 13 -13 0Z"
         />
       ) : null}
       {keyboardPoint ? (

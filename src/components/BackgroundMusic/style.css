@@ -1,0 +1,95 @@
+.background-music {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  min-width: 0;
+  padding-inline: max(.5rem, env(safe-area-inset-left)) max(.5rem, env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-panel-line);
+  background: #1b1411;
+}
+
+.background-music__transport {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+  color: var(--color-accent);
+}
+
+.background-music__playlist {
+  min-width: 0;
+  max-width: 25rem;
+}
+
+.background-music__summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding-inline: .55rem;
+  border-radius: .65rem;
+  color: var(--color-title);
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.background-music__summary::-webkit-details-marker { display: none; }
+.background-music__summary:hover { background: rgb(255 255 255 / .05); }
+.background-music__summary:focus-visible,
+.background-music__transport:focus-visible { outline-offset: -2px; }
+
+.background-music__arrow,
+.background-music__artist,
+.background-music__status,
+.background-music__title {
+  color: var(--color-muted);
+  font-size: .8125rem;
+}
+
+.background-music__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.background-music__status {
+  flex: none;
+}
+
+.background-music__tracks {
+  position: absolute;
+  inset-inline-start: max(.5rem, env(safe-area-inset-left));
+  bottom: calc(100% + .4rem);
+  width: min(24rem, calc(100% - max(.5rem, env(safe-area-inset-left)) - max(.5rem, env(safe-area-inset-right))));
+  max-height: calc(100svh - 4rem);
+  overflow: auto;
+  padding: .375rem;
+  border: 1px solid var(--color-panel-line);
+  border-radius: .85rem;
+  background: #261c17;
+  box-shadow: 0 .5rem 1.6rem #08050399;
+}
+
+.background-music__track {
+  display: grid;
+  width: 100%;
+  min-height: 2.75rem;
+  gap: .125rem;
+  padding: .4rem .625rem;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  color: var(--color-body);
+  font-size: .875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.background-music__track:hover { background: rgb(255 255 255 / .06); }
+
+.background-music__track[aria-pressed='true'] {
+  border-color: rgb(251 191 36 / .35);
+  background: rgb(251 191 36 / .1);
+  color: var(--color-title);
+}

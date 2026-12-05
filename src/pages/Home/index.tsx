@@ -3,6 +3,7 @@ import { BoardSurface } from '@/components/BoardSurface'
 import { buttonClass } from '@/components/Button/styles'
 import { Coach } from '@/components/Coach'
 import { GameEntryHeader, GameEntryHeading } from '@/components/GameEntryHeader'
+import { MatchEntryActions } from '@/components/MatchSetup/MatchEntryActions'
 import { MatchStorageNotice } from '@/components/MatchStorageNotice'
 import { learningLink } from '@/content/learn'
 import { useApp } from '@/stores/app'
@@ -21,32 +22,30 @@ export function Home() {
   const newMatch = () => useUi.getState().openDialog('newGame')
 
   return (
-    <main className="home-scene h-svh overflow-y-auto">
+    <main className="game-entry home-scene">
       <div className="game-entry__inner">
         <GameEntryHeader>
+          <button type="button" className={buttonClass('ghost')} onClick={() => useUi.getState().openDialog('rules')}>
+            玩法说明
+          </button>
           <button type="button" className={buttonClass('ghost')} onClick={() => useUi.getState().openDialog('settings')}>
             设置
           </button>
         </GameEntryHeader>
-        <div className="home-layout">
-          <section className="home-copy">
+        <div className="game-entry__hero">
+          <section className="game-entry__copy">
             <GameEntryHeading title={title} />
             <p className="game-entry__description">把五颗同色棋子连成一线，就赢了。</p>
-            <div className="game-entry__actions home-actions">
-              {inProgress ? <Link to="/play" className={buttonClass('primary')}>继续对局</Link> : null}
-              <Link to={learning.to} className={buttonClass(inProgress ? 'secondary' : 'primary')}>
-                {firstLesson ? '学一手' : learning.label}
-              </Link>
-              <button type="button" className={buttonClass(inProgress ? 'ghost' : 'secondary')} onClick={newMatch}>
-                {inProgress ? '新对局' : '开始对局'}
-              </button>
-            </div>
+            <MatchEntryActions
+              inProgress={inProgress}
+              playTo="/play"
+              learnTo={learning.to}
+              learnLabel={firstLesson ? '学一手' : learning.label}
+              onNewMatch={newMatch}
+            />
             <div className="game-entry__links">
               <Link to="/learn" className={buttonClass('ghost')}>课程与棋谱</Link>
               {hasReview ? <Link to="/review" className={buttonClass('ghost')}>回看最近一局</Link> : null}
-              <button type="button" className={buttonClass('ghost')} onClick={() => useUi.getState().openDialog('rules')}>
-                玩法说明
-              </button>
             </div>
             <MatchStorageNotice className="mt-4" />
             {firstLesson && !inProgress ? (
@@ -55,7 +54,7 @@ export function Home() {
               </div>
             ) : null}
           </section>
-          <div className="home-board" role="img" aria-label="示例棋盘上有五颗黑棋连成一线">
+          <div className="game-entry__art home-board" role="img" aria-label="示例棋盘上有五颗黑棋连成一线">
             <BoardSurface mode="showcase" showLastMove={false} />
           </div>
         </div>

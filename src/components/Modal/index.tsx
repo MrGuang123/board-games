@@ -3,6 +3,22 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
+function isNamedRadio(element: HTMLElement): element is HTMLInputElement {
+  return element instanceof HTMLInputElement && element.type === 'radio' && Boolean(element.name)
+}
+
+function tabStops(panel: HTMLElement) {
+  const controls = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE))
+    .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled'))
+  const radios = controls.filter(isNamedRadio)
+
+  return controls.filter((control) => {
+    if (!isNamedRadio(control)) return true
+    const group = radios.filter((radio) => radio.name === control.name && radio.form === control.form)
+    return control === (group.find((radio) => radio.checked) ?? group[0])
+  })
+}
+
 type ModalProps = {
   open: boolean
   title: string
@@ -25,8 +41,8 @@ export function Modal({ open, title, onClose, layout = 'center', media, children
     if (!open) return
     const restore = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const node = panel.current
-    const focusables = () => Array.from(node?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
-    focusables()[0]?.focus()
+    if (!node) return
+    tabStops(node)[0]?.focus()
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -34,8 +50,8 @@ export function Modal({ open, title, onClose, layout = 'center', media, children
         onCloseRef.current()
         return
       }
-      if (event.key !== 'Tab' || !node) return
-      const items = focusables()
+      if (event.key !== 'Tab') return
+      const items = tabStops(node)
       if (items.length === 0) {
         event.preventDefault()
         return

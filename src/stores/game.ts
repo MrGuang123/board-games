@@ -29,7 +29,7 @@ export type GameStore = GameState & {
 
 const initialConfig: MatchConfig = { mode: 'pvp' }
 
-function readState(state: GameStore): GameState {
+export function readGameState(state: GameStore): GameState {
   return {
     board: state.board,
     moves: state.moves,
@@ -76,7 +76,7 @@ export function createGameStore(storage: MatchStorage | null | undefined = brows
       restartCount: 0,
       place: (point) => {
         const current = get()
-        const placed = placeStone(readState(current), point)
+        const placed = placeStone(readGameState(current), point)
         if (!placed.ok) return placed
         const now = Date.now()
         const startedAt = current.startedAt ?? now
@@ -89,7 +89,7 @@ export function createGameStore(storage: MatchStorage | null | undefined = brows
       },
       undo: () => {
         const current = get()
-        const base = readState(current)
+        const base = readGameState(current)
         if (!canUndoMatch(base, current.config)) return
         const next = current.config.mode === 'ai' ? undoRound(base, current.config.human) : undoMove(base)
         commit(next, {

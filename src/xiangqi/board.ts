@@ -26,10 +26,6 @@ export function emptyBoard(): Board {
   return Array.from({ length: RANK_COUNT }, () => Array.from({ length: FILE_COUNT }, () => null))
 }
 
-export function cloneBoard(board: Board): Board {
-  return board.map((row) => row.map((piece) => (piece ? { ...piece } : null)))
-}
-
 export function pieceAt(board: Board, square: Square): Piece | null {
   if (!onBoard(square.file, square.rank)) return null
   return board[square.rank][square.file]

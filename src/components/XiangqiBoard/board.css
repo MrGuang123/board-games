@@ -24,3 +24,17 @@
   opacity: 0.55;
   pointer-events: none;
 }
+
+.xiangqi-board__hint-stone,
+.xiangqi-board__hint-destination {
+  fill: none;
+  stroke: #a0ffe3;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px #0b463a);
+  pointer-events: none;
+}
+
+.xiangqi-board__hint-stone {
+  stroke-dasharray: 6 4;
+}

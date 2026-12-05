@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button } from '@/components/Button'
 import { buttonClass } from '@/components/Button/styles'
 import { GameEntryHeader, GameEntryHeading } from '@/components/GameEntryHeader'
-import { Modal } from '@/components/Modal'
+import { MatchEntryActions } from '@/components/MatchSetup/MatchEntryActions'
+import { XiangqiNewMatch } from '@/components/MatchSetup/XiangqiNewMatch'
 import { XiangqiTools } from '@/components/XiangqiTools'
-import { initialPlacements } from '@/xiangqi/board'
 import { XIANGQI_LESSONS } from '@/content/xiangqi/lessons'
 import { useXiangqi } from '@/stores/xiangqi'
 import { useXiangqiLearn } from '@/stores/xiangqiLearn'
+import { useXiangqiSettings } from '@/stores/xiangqiSettings'
+import { unlockAudio } from '@/utils/sound'
+import { initialPlacements } from '@/xiangqi/board'
 
 const PIECE_SIZE = 52
 
@@ -25,14 +27,9 @@ export function XiangqiHome() {
   const cursor = useXiangqiLearn((state) => state.cursor)
   const cursorIssue = useXiangqiLearn((state) => state.cursorIssue)
   const [tool, setTool] = useState<'rules' | 'settings' | null>(null)
-  const [confirm, setConfirm] = useState(false)
+  const [newMatch, setNewMatch] = useState(false)
   const inProgress = game?.status === 'playing' && game.moves.length > 0
   const learnTo = cursor ? `/xiangqi/learn/${cursor.lessonId}` : `/xiangqi/learn/${XIANGQI_LESSONS[0].id}`
-
-  const startFresh = () => {
-    useXiangqi.getState().startNew()
-    navigate('/xiangqi/play')
-  }
 
   return (
     <main className="game-entry game-entry--xiangqi">
@@ -47,14 +44,17 @@ export function XiangqiHome() {
             <p className="game-entry__description">红方先走。先把对方将死或困住的一方获胜。</p>
             {issue === 'invalid' ? <p className="mt-4 text-accent">象棋的对局存档读不了。其他棋和学习进度还在，另开一局会换掉这份坏存档。</p> : null}
             {cursorIssue ? <p className="mt-2 text-accent">有一课的进度读不了，会从那一课的开头再学。已经看过和做过的还在。</p> : null}
-            <div className="game-entry__actions">
-              {inProgress ? <Link to="/xiangqi/play" className={buttonClass('primary')}>继续对局</Link> : <Button variant="primary" onClick={startFresh}>开始对局</Button>}
-              <Link to={learnTo} className={buttonClass('secondary')}>{cursor ? '继续学棋' : '学一手'}</Link>
-            </div>
+            <MatchEntryActions
+              inProgress={inProgress}
+              playTo="/xiangqi/play"
+              learnTo={learnTo}
+              learnLabel={cursor ? '继续学棋' : '学一手'}
+              onNewMatch={() => setNewMatch(true)}
+              onResume={() => { if (useXiangqiSettings.getState().sound) unlockAudio() }}
+            />
             <div className="game-entry__links">
               <Link to="/xiangqi/learn" className={buttonClass('ghost')}>课程</Link>
               {lastFinished ? <Link to="/xiangqi/review" className={buttonClass('ghost')}>回看最近一局</Link> : null}
-              {inProgress ? <button type="button" className={buttonClass('ghost')} onClick={() => setConfirm(true)}>另开一局</button> : null}
             </div>
           </section>
           <div className="game-entry__art">
@@ -75,13 +75,7 @@ export function XiangqiHome() {
         </div>
       </div>
       <XiangqiTools open={tool} onClose={() => setTool(null)} />
-      <Modal open={confirm} title="另开一局？" onClose={() => setConfirm(false)}>
-        <p className="text-sm leading-6">当前这局还没下完。另开一局会换掉它。</p>
-        <div className="mt-4 flex gap-2">
-          <Button variant="primary" onClick={startFresh}>另开一局</Button>
-          <Button onClick={() => setConfirm(false)}>留下这局</Button>
-        </div>
-      </Modal>
+      {newMatch ? <XiangqiNewMatch inProgress={inProgress} onClose={() => setNewMatch(false)} onStart={() => navigate('/xiangqi/play')} /> : null}
     </main>
   )
 }

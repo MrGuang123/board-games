@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { hole, holesIn } from '@/checkers/board'
 import { playCount } from '@/checkers/rules'
-import { Button } from '@/components/Button'
 import { buttonClass } from '@/components/Button/styles'
 import { CheckersTools } from '@/components/CheckersTools'
 import { GameEntryHeader, GameEntryHeading } from '@/components/GameEntryHeader'
-import { Modal } from '@/components/Modal'
+import { CheckersNewMatch } from '@/components/MatchSetup/CheckersNewMatch'
+import { MatchEntryActions } from '@/components/MatchSetup/MatchEntryActions'
 import { CHECKERS_LESSONS } from '@/content/checkers/lessons'
 import { useCheckers } from '@/stores/checkers'
 import { useCheckersLearn } from '@/stores/checkersLearn'
+import { useCheckersSettings } from '@/stores/checkersSettings'
+import { unlockAudio } from '@/utils/sound'
 
 const ART = `${import.meta.env.BASE_URL}game-assets/chinese-checkers/`
 const OPENING_PIECES = [
@@ -28,19 +30,10 @@ export function CheckersHome() {
   const cursor = useCheckersLearn((state) => state.cursor)
   const cursorIssue = useCheckersLearn((state) => state.cursorIssue)
   const [tool, setTool] = useState<'rules' | 'settings' | null>(null)
-  const [confirm, setConfirm] = useState(false)
+  const [newMatch, setNewMatch] = useState(false)
   const inProgress = Boolean(game && game.status === 'playing' && playCount(game.events) > 0)
   const learnTo = cursor ? `/checkers/learn/${cursor.lessonId}` : `/checkers/learn/${CHECKERS_LESSONS[0].id}`
   const learnLabel = cursor ? '继续学棋' : '学一手'
-
-  const startFresh = () => {
-    useCheckers.getState().startNew()
-    navigate('/checkers/play')
-  }
-  const openPlay = () => {
-    if (!game) useCheckers.getState().startNew()
-    navigate('/checkers/play')
-  }
 
   return (
     <main className="game-entry game-entry--checkers">
@@ -55,24 +48,17 @@ export function CheckersHome() {
             <p className="game-entry__description">跳过一颗棋，把自己的 10 颗棋送到对面。</p>
             {issue === 'invalid' ? <p className="mt-4 text-accent">跳棋的对局存档读不了。其他棋和学习进度还在，另开一局会换掉这份坏存档。</p> : null}
             {cursorIssue ? <p className="mt-2 text-accent">有一课的进度读不了，会从那一课的开头再学。已经完成的课还在。</p> : null}
-            <div className="game-entry__actions">
-              {inProgress ? (
-                <Link to="/checkers/play" className={buttonClass('primary')}>继续对局</Link>
-              ) : (
-                <Link to={learnTo} className={buttonClass('primary')}>{learnLabel}</Link>
-              )}
-              {inProgress ? (
-                <Link to={learnTo} className={buttonClass('secondary')}>{learnLabel}</Link>
-              ) : (
-                <Button onClick={openPlay}>开始对局</Button>
-              )}
-            </div>
+            <MatchEntryActions
+              inProgress={inProgress}
+              playTo="/checkers/play"
+              learnTo={learnTo}
+              learnLabel={learnLabel}
+              onNewMatch={() => setNewMatch(true)}
+              onResume={() => { if (useCheckersSettings.getState().sound) unlockAudio() }}
+            />
             <div className="game-entry__links">
               <Link to="/checkers/learn" className={buttonClass('ghost')}>课程</Link>
               <Link to="/checkers/learn#records" className={buttonClass('ghost')}>棋谱</Link>
-              {inProgress ? (
-                <button type="button" className={buttonClass('ghost')} onClick={() => setConfirm(true)}>另开一局</button>
-              ) : null}
               {lastFinished ? <Link to="/checkers/review" className={buttonClass('ghost')}>回看最近一局</Link> : null}
             </div>
           </div>
@@ -82,13 +68,7 @@ export function CheckersHome() {
         </div>
       </div>
       <CheckersTools open={tool} onClose={() => setTool(null)} />
-      <Modal open={confirm} title="另开一局？" onClose={() => setConfirm(false)}>
-        <p className="text-sm leading-6">当前这局还没下完。另开一局会换掉它。</p>
-        <div className="mt-4 flex gap-2">
-          <Button variant="primary" onClick={startFresh}>另开一局</Button>
-          <Button onClick={() => setConfirm(false)}>留下这局</Button>
-        </div>
-      </Modal>
+      {newMatch ? <CheckersNewMatch inProgress={inProgress} onClose={() => setNewMatch(false)} onStart={() => navigate('/checkers/play')} /> : null}
     </main>
   )
 }
